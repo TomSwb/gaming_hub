@@ -100,7 +100,10 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/library_tiles.c \
 	sources/library/library_view.c \
 	sources/library/steam_cover.c \
-	sources/library/covers.c
+	sources/library/covers.c \
+	sources/library/manual_dialog.c \
+	sources/library/manual_add.c \
+	sources/library/manual_cover.c
 
 SOURCES = sources/main.c \
 	sources/utils.c \

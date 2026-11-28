@@ -37,3 +37,18 @@ gchar	*hub_platform_cover(const gchar *pattern, const gchar *id)
 		g_clear_pointer(&cover, g_free);
 	return (cover);
 }
+
+gboolean	hub_program_exists(const gchar *command)
+{
+	gchar		**words;
+	gchar		*program;
+	gboolean	found;
+
+	if (!g_shell_parse_argv(command, NULL, &words, NULL))
+		return (FALSE);
+	program = g_find_program_in_path(words[0]);
+	found = (program != NULL);
+	g_free(program);
+	g_strfreev(words);
+	return (found);
+}

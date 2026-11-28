@@ -207,6 +207,16 @@ typedef struct s_hub_game_class
 	GObjectClass	parent_class;
 }	t_hub_game_class;
 
+typedef struct s_manual
+{
+	GtkWidget	*window;
+	GtkWidget	*name;
+	GtkWidget	*command;
+	GtkWidget	*platform;
+	GtkWidget	*cover;
+	GtkWidget	*message;
+}	t_manual;
+
 typedef struct s_library
 {
 	GListStore			*games;
@@ -221,6 +231,7 @@ typedef struct s_library
 	gchar				*file_path;
 	GVolumeMonitor		*volumes;
 	GHashTable			*covers;
+	t_manual			manual;
 }	t_library;
 
 typedef struct s_kv_cursor

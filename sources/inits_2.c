@@ -33,4 +33,10 @@ void	hub_library_init(t_hub *hub)
 	hub->library.file_path = NULL;
 	hub->library.volumes = NULL;
 	hub->library.covers = NULL;
+	hub->library.manual.window = NULL;
+	hub->library.manual.name = NULL;
+	hub->library.manual.command = NULL;
+	hub->library.manual.platform = NULL;
+	hub->library.manual.cover = NULL;
+	hub->library.manual.message = NULL;
 }

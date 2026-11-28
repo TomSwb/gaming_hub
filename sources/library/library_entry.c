@@ -58,3 +58,18 @@ void	hub_library_remember(GKeyFile *file, const t_game_info *info)
 	hub_library_set(file, group, HUB_GAME_COVER, info->cover);
 	g_free(group);
 }
+
+gboolean	hub_manual_save(t_hub *hub, const t_game_info *info)
+{
+	gchar		*group;
+	gboolean	known;
+
+	group = hub_library_key(info);
+	known = g_key_file_has_group(hub->library.file, group);
+	g_free(group);
+	if (known)
+		return (FALSE);
+	hub_library_remember(hub->library.file, info);
+	hub_library_rescan(hub);
+	return (TRUE);
+}

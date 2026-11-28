@@ -100,6 +100,7 @@ void		hub_platform_add(GKeyFile *file, const t_platform *plat,
 // paths.c
 void		hub_path_expand(gchar **path);
 gchar		*hub_platform_cover(const gchar *pattern, const gchar *id);
+gboolean	hub_program_exists(const gchar *command);
 
 // names.c
 void		hub_name_clear(t_dump_name *dump);
@@ -129,6 +130,7 @@ gchar		*hub_library_key(const t_game_info *info);
 void		hub_library_set(GKeyFile *file, const gchar *group,
 				const gchar *key, const gchar *value);
 void		hub_library_remember(GKeyFile *file, const t_game_info *info);
+gboolean	hub_manual_save(t_hub *hub, const t_game_info *info);
 
 // library_state.c
 gsize		hub_state_under(const gchar *path, const gchar *point);
@@ -174,5 +176,25 @@ gchar		*hub_steam_cover(const gchar *id);
 GdkTexture	*hub_cover_load(const gchar *path);
 void		hub_cover_free(gpointer texture);
 GdkTexture	*hub_cover_get(GHashTable *covers, const gchar *path);
+
+// manual_dialog.c
+GtkWidget	*hub_manual_entry(GtkWidget *grid, const gchar *text,
+				const gchar *hint, gint row);
+void		hub_manual_close(GtkButton *self, gpointer user_data);
+GtkWidget	*hub_manual_buttons(t_hub *hub);
+GtkWidget	*hub_manual_build(t_hub *hub);
+void		hub_manual_open(GtkButton *self, gpointer user_data);
+
+// manual_add.c
+gchar		*hub_manual_text(GtkWidget *entry);
+void		hub_manual_read(t_manual *manual, t_game_info *info);
+const gchar	*hub_manual_problem(const t_game_info *info);
+void		hub_manual_forget(t_game_info *info);
+void		hub_manual_add(GtkButton *self, gpointer user_data);
+
+// manual_cover.c
+void		hub_manual_chosen(GObject *source, GAsyncResult *result,
+				gpointer user_data);
+void		hub_manual_choose(GtkButton *self, gpointer user_data);
 
 #endif

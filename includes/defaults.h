@@ -106,6 +106,17 @@
 # define HUB_KEY_EMULATOR "emulator:%s"
 # define HUB_KEY_MANUAL "manual:%s"
 
+# define HUB_MANUAL_BUTTON "Add a game …"
+# define HUB_MANUAL_TITLE "Game not showing? Add it manually"
+# define HUB_HINT_NAME "Jak II"
+# define HUB_HINT_COMMAND "Full path and arguments (no ~, no gamemoderun)"
+# define HUB_HINT_PLATFORM "PS2, PC, …"
+# define HUB_HINT_COVER "Optional: an image, ideally 2:3"
+# define HUB_MANUAL_EMPTY "Name, command and platform are needed."
+# define HUB_MANUAL_NO_PROGRAM "Program not found: give full path, without ~."
+# define HUB_MANUAL_NO_COVER "No image file at that cover path."
+# define HUB_MANUAL_DUPLICATE "A game with this name is already in the library."
+
 # define HUB_DISC_HEADER 32
 # define HUB_DISC_ID_LEN 6
 # define HUB_WII_OFFSET 24
