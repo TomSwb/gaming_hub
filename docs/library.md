@@ -19,7 +19,7 @@ The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in 
 | 12 | Grid + toggle | 2 h (done 28 Nov, ~2.3 h, with keeping the selection after a rescan, added that day; + ~0.15 h fixing an older freeze) |
 | 13 | Search, filters, A–Z sort | 1.5–2.5 h |
 | 14 | Hide + Show hidden | 1–2 h |
-| 15 | Add manually | 2 h |
+| 15 | Add manually (done right after step 17, decided 28 Nov 22:41; the numbers stay) | 2 h (done 28 Nov, ~1.3 h) |
 | 16 | Grouping, Edit game dialog, group-by | 4–7 h |
 | 17 | Covers (done right after step 12, decided 28 Nov; the numbers stay) | 2–3 h (done 28 Nov, ~1.6 h) |
 | 18 | Wrap-up: fps check (`glmark2`), norm, CPU / RAM | ~0.5 h |
@@ -708,3 +708,111 @@ bind → hub_tile_cover(slot, game, covers)
 Bugs on the way: two spaces before an `=`, the visibility lines left after the `if` block (a failed load would show an empty card instead of the controller), `hub_tile_cover` called twice in `bind`, the header block named `library_steam_cover.c`. Claude's first size check read the JPEG density instead of the size.
 
 Code `gaming_hub` `6e95109` … `9e1f608`.
+
+## Step 15: add a game by hand (28 Nov, ~1.3 h)
+
+A game the scanners can't find is added from the library page: **"Add a game…"** opens a small dialog (name, command, platform, cover), the game is saved as a `[manual:…]` section in `library.ini`, so it stays listed and survives every rescan, and it starts like an emulator game (`gamemoderun` in front, the process watched, back to Between Games when it closes). Jak and Daxter, Jak II and Jak 3 (OpenGOAL) are in the list and the grid with their box art: **77 games**. Done right after step 17 (decided 28 Nov, 22:41: nothing in steps 13–14 is needed for it); the step numbers stay.
+
+| # | Piece | State |
+| --- | --- | --- |
+| 1 | Look by hand: OpenGOAL's install, the launcher's real command, cover art | done (~0.1 h) |
+| 2 | Decisions | done (~0.2 h) |
+| 3 | `hub_manual_save`: refuse a duplicate, write the game, rescan | done (~0.05 h) |
+| 4 | The dialog window and its fields, the button on the library row | done (~0.4 h) |
+| 5 | Getting the values back: the Add handler and its checks | done (~0.3 h) |
+| 6 | The button on the library row | done inside piece 4 |
+| 7 | Launching a manual game | done: no code change needed |
+| 8 | The cover field: "Choose…" with a `GtkFileDialog` (+ the three covers downloaded) | done (~0.15 h) |
+| 9 | Tests, `library.ini`, CPU / RAM, review | done (~0.1 h) |
+
+### Piece 1: by hand
+
+The launcher (AppImage 2.11.2, install folder `~/Emulation/ports/opengoal`, tooling v0.3.9) runs one program for all three games; its command line read from `/proc/<pid>/cmdline` while Jak 1 ran:
+
+| # | Argument | Meaning |
+| --- | --- | --- |
+| 0 | `…/opengoal/active/bin/gk` | the launcher's **own copy** of the active tooling (plain files dated 5 Nov, not links): replaced when the launcher updates, so this path stays right; `versions/official/v0.3.9/gk` would go stale |
+| 1 | `-v` | verbose: hundreds of `[debug]` lines |
+| 2–3 | `--proj-path …/opengoal/active/jak1/data` | this game's build |
+| 4–5 | `--game jak1` | which game (`jak2`, `jak3` for the others; checked by starting both from the hub) |
+| 6–8 | `-- -boot -fakeiso` | `--` ends `gk`'s options; the game boots straight from the unpacked disc |
+
+- Run from the terminal with `env -C ~ gamemoderun …` (another working folder, GameMode in front, no launcher): boots normally (settings and saves come from absolute paths in `~/.config/OpenGOAL/<game>/`), returns **when the game window closes** with exit code `0` (the game's own `GOAL Runtime Shutdown (code 2)` line is not the exit code). So the step 8 process watch fits, and the working folder doesn't matter.
+- No file to open: no `%f`, no `path=` → always Ready (`hub_game_check`).
+- No cover art on disk (the launcher's pictures are inside the AppImage). Covers downloaded by hand from the source PCSX2's Cover Downloader uses (`xlenore/ps2-covers`, `covers/default/<serial>.jpg`) into `~/Emulation/covers/opengoal/` (`SCES-50361`, `SCES-51608`, `SCES-52460`, the serials from the ISO names in `~/Emulation/roms/opengoal`): three 512 × 736 JPEGs, the same as the 13 PCSX2 covers.
+
+### Decisions (piece 2, 28 Nov)
+
+| # | Question | Decided | Rejected |
+| --- | --- | --- | --- |
+| 1 | Fields | **A.** name, command, platform tag, cover (optional) | B. name + command only (`Manual` tag, no cover), C. no cover until step 16 |
+| 2 | Section key | **A.** `manual:` + the name escaped (`[manual:Jak%20II]`): `hub_library_key` already builds it when `id` is `NULL`; a duplicate is one `g_key_file_has_group`; step 16 edits values inside the section, never its name | B. a counter (`manual:1`), C. a random id (`g_uuid_string_random`): both hide duplicates |
+| 3 | Checks at Add | **A.** (1) name, command, platform not empty (spaces alone = empty); (2) no section with that key; (3) the command splits (`g_shell_parse_argv`, the launch's own split) and its first word is a program (`g_find_program_in_path`: a full path, or a name in `PATH`); (4) a cover, when given, is a regular file. The message shows **in the dialog** (the hub usually runs from the app menu, no terminal), which stays open. `~` is **not** expanded (no shell): a `~` program fails check 3, a `~` argument passes and fails at launch, so the hint says "full path, no ~, no gamemoderun" | B. only (1) and (2), C. a test run of the command |
+| 4 | The button | **B.** "Add a game…" in the top row's empty **centre** slot | A. next to Refresh (a box, a sixth local), C. under the list |
+| 5 | The dialog | **A.** a plain modal `GtkWindow` (`GtkDialog` is deprecated since 4.10, and GTK 4 has no "run and wait"), **new at each click**, transient for the hub's window (`gtk_widget_get_root` on the clicked button), destroyed by Add / Cancel; borrowed widget pointers in a `t_manual` struct inside `t_library`; a **weak pointer** (`g_object_add_weak_pointer`) sets `t_manual.window` back to `NULL` however the window goes (the title bar's ✕ runs no code of ours) | B. built once, hidden / shown (`hide-on-close`), C. widgets hung on the window with `g_object_set_data` |
+| 6 | The cover field | **B.** the entry + **"Choose…"**, a `GtkFileDialog` limited to images that writes the path into the entry | A. typed path only, C. picker only |
+| 7 | Edit / remove | **A.** at step 16: its Edit game dialog edits any game, plus **Remove for manual games only**; until then `library.ini` by hand with the hub closed | B. Remove now, C. the Add dialog reused for editing |
+| 8 | Details | (a) the platform is required (rows and tiles hand it to `gtk_label_set_text`); (b) commands typed **without `-v`**; (c) after saving, `hub_library_rescan` (fill, states, save, selection kept; the new game at the end of the list); (d) the message in a label between the fields and the buttons | |
+
+### The chain
+
+```
+"Add a game…" (library row, centre)   → hub_manual_open(hub)
+  window: modal, transient, weak pointer → t_manual.window, 600 px wide
+  └─ hub_manual_build                     grid: hub_manual_entry × 4 (+ "Choose…" on the cover row), message label,
+     └─ hub_manual_buttons                Cancel → hub_manual_close (destroy) | Add → hub_manual_add
+"Choose…" → hub_manual_choose            GtkFileDialog, filter image/*, gtk_file_dialog_open(…, hub_manual_chosen)
+            hub_manual_chosen            _finish → GFile → path → the cover entry (only if the window still exists)
+Add → hub_manual_add
+  ├─ hub_manual_read                      4 × hub_manual_text (trimmed owned copy, NULL when empty) + source / id / path
+  ├─ hub_manual_problem                   checks 1, 3 (hub_program_exists), 4
+  ├─ hub_manual_save                      check 2 (g_key_file_has_group) → hub_library_remember → hub_library_rescan
+  ├─ hub_manual_forget                    the four copies freed on every path
+  └─ message shown, dialog kept | gtk_window_destroy
+Start → hub_launch → hub_launch_emulator  (unchanged: any source but Steam; no %f in the command, no path → Ready)
+```
+
+### Pieces
+
+| Piece | What | Where |
+| --- | --- | --- |
+| `hub_manual_save` | the key built as the save will build it; known → `FALSE` before anything is written (`hub_library_remember` would overwrite an existing game's keys); else remember + rescan, `TRUE` | `library_entry.c` |
+| `t_manual` | `window`, `name`, `command`, `platform`, `cover`, `message`: **borrowed** (GTK owns the window, the window its children), set to `NULL` in `hub_library_init`, nothing to free | `structs.h`, `inits_2.c` |
+| `hub_manual_entry` | one `GtkGrid` row: label (right-aligned, column 0) + entry (placeholder hint, `hexpand`, column 1); returns the entry, borrowed (the grid owns both) | `manual_dialog.c` |
+| `hub_manual_close` | Cancel: `gtk_window_destroy` | `manual_dialog.c` |
+| `hub_manual_buttons` | Cancel / Add at the right, Add with the theme's `suggested-action` class; Cancel gets `&hub->library.manual`, Add the whole hub | `manual_dialog.c` |
+| `hub_manual_build` | the vertical box: the grid (row and column spacing 6), "Choose…" in column 2 of the cover row, the message label (`gtk_label_new(NULL)`), the buttons | `manual_dialog.c` |
+| `hub_manual_open` | the window (title `HUB_MANUAL_TITLE`, modal, transient for `gtk_widget_get_root(self)`, destroyed with its parent, 600 px default width), the weak pointer, 12 px margins, `gtk_window_present` | `manual_dialog.c` |
+| Texts | `HUB_MANUAL_BUTTON`, `HUB_MANUAL_TITLE` (the plan's "Game not showing? Add it manually"), four `HUB_HINT_…`, four `HUB_MANUAL_…` messages | `defaults.h` |
+| `hub_manual_text` | `gtk_editable_get_text` (borrowed) → `g_strdup` → `g_strstrip` (in place, same pointer); empty → freed, `NULL` | `manual_add.c` |
+| `hub_manual_read` | all **seven** `t_game_info` fields set (the step 8 / 17 trap): `GAME_MANUAL`, `id` and `path` `NULL`, four owned copies in `const` fields | `manual_add.c` |
+| `hub_manual_problem` | checks 1, 3, 4 in order (3 only once 1 says `command` isn't `NULL`); returns a string literal or `NULL` | `manual_add.c` |
+| `hub_program_exists` | `g_shell_parse_argv` (count and error `NULL`; nothing allocated on failure) → `g_find_program_in_path(words[0])` → both freed | `paths.c` |
+| `hub_manual_forget` | the four copies freed; `(gpointer)` casts because `g_free` would drop the `const` (a warning, so a failed build with `-Werror`) | `manual_add.c` |
+| `hub_manual_add` | read, check, save, forget on every path, then the message (dialog kept, the typing too) or `gtk_window_destroy`; `info` a struct on the stack | `manual_add.c` |
+| `hub_manual_chosen` | the `GAsyncReadyCallback`: `gtk_file_dialog_open_finish` (`NULL` error: a cancel is `GTK_DIALOG_ERROR_DISMISSED`), `g_file_get_path` (can be `NULL` for a non-local file), the entry set only if `t_manual.window` isn't `NULL` (the weak pointer), path freed, file unreffed | `manual_cover.c` |
+| `hub_manual_choose` | `GtkFileDialog` titled "Choose a cover", a `GtkFileFilter` "Images" with `image/*` (`gtk_file_filter_add_pixbuf_formats` is **deprecated since GTK 4.20**, found by me while typing), set as the default filter and unreffed, opened modal over the Add dialog, unreffed (the running picker keeps its own reference) | `manual_cover.c` |
+| The button | `HUB_MANUAL_BUTTON` in the `GtkCenterBox`'s centre slot, `clicked` → `hub_manual_open` with the hub (`hub_build_library_page` 21 lines, 5 locals) | `library_build.c` |
+
+Three new files (`manual_dialog.c` 5 functions, `manual_add.c` 5, `manual_cover.c` 2) in the Makefile; `paths.c` 3, `library_entry.c` 4.
+
+My three entries:
+
+```ini
+[manual:Jak%20and%20Daxter%20-%20The%20Precursor%20Legacy]
+source=2
+name=Jak and Daxter - The Precursor Legacy
+platform=OpenGOAL
+command=/home/tomswb/Emulation/ports/opengoal/active/bin/gk --proj-path /home/tomswb/Emulation/ports/opengoal/active/jak1/data --game jak1 -- -boot -fakeiso
+cover=/home/tomswb/Emulation/covers/opengoal/SCES-50361.jpg
+```
+
+(`[manual:Jak%20II%20-%20Renegade]` and `[manual:Jak%203]` the same with `jak2` / `jak3` and their covers.) No `id=` and no `path=`: removed by `hub_library_set` for `NULL`.
+
+**Tests:** the dialog (screenshot `assets/historic/library_done/first_add_game_window.png`), modal over the hub, fresh fields at each open, Cancel and ✕ close it; every check fails with its message and the dialog kept (all empty, spaces only, a `~` program, a missing cover file, then Jak 3 a second time); the picker (cancel leaves the entry, a pick fills the path); Jak 1, II and 3 added with covers → 77 games, box art in the grid, each started from the hub (plan page → Start → game → closed → Between Games), still listed with covers after a restart; no `CRITICAL`; `make norm` clean; **0.0 % CPU at rest, ~132 MiB** (unchanged).
+
+**Noted:** Enter in a field doesn't press Add yet (`gtk_window_set_default_widget` + `gtk_entry_set_activates_default`) and the message isn't red (the theme's `error` class): styling step or step 16. The duplicate check only compares manual names: a manual "Portal" next to Steam's Portal is allowed (two sources). A cover file moved away shows the controller (the load fails once, stored as `NULL`).
+
+Bugs on the way: `hub_manual_text`'s test the wrong way round (`== '\0'`: a typed name would have read as empty); `gtk_file_filter_add_pixbuf_formats` deprecated (caught by me before compiling).
+
+Code `gaming_hub` `4e238a1`.
