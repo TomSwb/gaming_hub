@@ -220,6 +220,7 @@ typedef struct s_library
 	GKeyFile			*file;
 	gchar				*file_path;
 	GVolumeMonitor		*volumes;
+	GHashTable			*covers;
 }	t_library;
 
 typedef struct s_kv_cursor

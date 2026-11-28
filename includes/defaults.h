@@ -121,8 +121,7 @@
 # define HUB_ROW_DIM 0.5
 # define HUB_NOT_READY "%s: not ready, not started\n"
 
-# define HUB_ICON_STEAM "steam"
-# define HUB_ICON_GAME "applications-games-symbolic"
+# define HUB_ICON_GAME "ch.bitminded.GamingHub"
 # define HUB_TILE_WIDTH 160
 # define HUB_TILE_HEIGHT 240
 # define HUB_TILE_ICON 64

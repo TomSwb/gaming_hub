@@ -19,6 +19,7 @@ BIN_DIR = ${PREFIX}/bin
 DESKTOP = ch.bitminded.GamingHub.desktop
 
 APP_ID = ch.bitminded.GamingHub
+
 ICON_SRC = assets/branding/icons/remote_icon.svg
 ICON_DIR = ${PREFIX}/share/icons/hicolor/scalable/apps
 
@@ -98,7 +99,7 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/library_drives.c \
 	sources/library/library_tiles.c \
 	sources/library/library_view.c \
-	sources/library/library_steam_cover.c \
+	sources/library/steam_cover.c \
 	sources/library/covers.c
 
 SOURCES = sources/main.c \
@@ -147,13 +148,16 @@ install: all
 	printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Gaming Hub' \
 		'Comment=Gaming session companion' \
 		'Exec=${BIN_DIR}/${NAME}' \
-		'Icon=input-gaming' 'Categories=Game;' > ${APP_DIR}/${DESKTOP}
+		'Icon=${APP_ID}' 'Categories=Game;' > ${APP_DIR}/${DESKTOP}
 	-update-desktop-database ${APP_DIR}
+	install -D -m 644 ${ICON_SRC} ${ICON_DIR}/${APP_ID}.svg
+	-gtk-update-icon-cache -f -t ${PREFIX}/share/icons/hicolor
 
 uninstall:
 	rm -f ${APP_DIR}/${DESKTOP}
 	rm -f ${BIN_DIR}/${NAME}
 	-update-desktop-database ${APP_DIR}
+	rm -f ${ICON_DIR}/${APP_ID}.svg
 
 norm:
 	@norminette sources includes

@@ -40,3 +40,20 @@ GdkTexture	*hub_cover_load(const gchar *path)
 	g_object_unref(pixbuf);
 	return (texture);
 }
+
+void	hub_cover_free(gpointer texture)
+{
+	if (texture)
+		g_object_unref(texture);
+}
+
+GdkTexture	*hub_cover_get(GHashTable *covers, const gchar *path)
+{
+	gpointer	texture;
+
+	if (g_hash_table_lookup_extended(covers, path, NULL, &texture))
+		return (texture);
+	texture = hub_cover_load(path);
+	g_hash_table_insert(covers, g_strdup(path), texture);
+	return (texture);
+}

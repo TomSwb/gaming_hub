@@ -156,7 +156,8 @@ void		hub_tile_setup(GtkSignalListItemFactory *self, GObject *object,
 void		hub_tile_bind(GtkSignalListItemFactory *self, GObject *object,
 				gpointer user_data);
 GtkWidget	*hub_build_grid(t_hub *hub);
-void		hub_tile_cover(GtkWidget *slot, const t_hub_game *game);
+void		hub_tile_cover(GtkWidget *slot, const t_hub_game *game,
+				GHashTable *covers);
 
 // library_view.c
 void		hub_view_focus(t_library *library);
@@ -171,5 +172,7 @@ gchar		*hub_steam_cover(const gchar *id);
 
 // covers.c
 GdkTexture	*hub_cover_load(const gchar *path);
+void		hub_cover_free(gpointer texture);
+GdkTexture	*hub_cover_get(GHashTable *covers, const gchar *path);
 
 #endif

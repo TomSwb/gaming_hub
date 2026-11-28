@@ -19,6 +19,8 @@ GtkWidget	*hub_build_library(t_hub *hub)
 
 	store = g_list_store_new(hub_game_get_type());
 	hub->library.games = store;
+	hub->library.covers = g_hash_table_new_full(g_str_hash, g_str_equal,
+			g_free, hub_cover_free);
 	hub_library_load(&hub->library);
 	hub_drives_watch(hub);
 	hub->library.selection = gtk_single_selection_new(G_LIST_MODEL(store));

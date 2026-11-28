@@ -50,9 +50,6 @@ void	hub_free_hub(t_hub *hub)
 		g_object_unref(hub->power.proxy);
 	if (hub->headset.obj_man)
 		g_object_unref(hub->headset.obj_man);
-	g_clear_object(&hub->library.picked);
-	g_clear_object(&hub->library.last);
-	g_clear_object(&hub->library.running);
 	if (hub->library.file)
 		g_key_file_free(hub->library.file);
 	if (hub->library.volumes)
@@ -76,6 +73,10 @@ void	hub_gfree_hub(t_hub *hub)
 	g_free(hub->headset.head_mic);
 	g_free(hub->headset.lapt_mic);
 	g_free(hub->library.file_path);
+	g_clear_object(&hub->library.picked);
+	g_clear_object(&hub->library.last);
+	g_clear_object(&hub->library.running);
+	g_clear_pointer(&hub->library.covers, g_hash_table_destroy);
 }
 
 void	hub_keep(gchar **slot, const char *name)
