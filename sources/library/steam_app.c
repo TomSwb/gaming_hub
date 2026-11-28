@@ -93,15 +93,19 @@ void	hub_steam_app_add(GKeyFile *file, t_steam_app *app,
 {
 	t_game_info	info;
 	gchar		*path;
+	gchar		*cover;
 
 	g_strstrip(app->name);
 	path = g_build_filename(folder, HUB_STEAM_COMMON, app->dir, NULL);
+	cover = hub_steam_cover(app->id);
 	info.source = GAME_STEAM;
 	info.platform = HUB_STEAM_PLATFORM;
 	info.name = app->name;
 	info.id = app->id;
 	info.command = NULL;
+	info.cover = cover;
 	info.path = path;
 	hub_library_remember(file, &info);
 	g_free(path);
+	g_free(cover);
 }

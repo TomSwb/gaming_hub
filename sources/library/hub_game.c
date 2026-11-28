@@ -52,6 +52,7 @@ void	hub_game_init(GTypeInstance *instance, gpointer klass)
 	game->path = NULL;
 	game->source = GAME_MANUAL;
 	game->command = NULL;
+	game->cover = NULL;
 	game->state = GAME_READY;
 	game->drive = NULL;
 }
@@ -67,6 +68,7 @@ void	hub_game_finalize(GObject *object)
 	g_free(game->id);
 	g_free(game->path);
 	g_free(game->command);
+	g_free(game->cover);
 	g_free(game->drive);
 	parent = g_type_class_peek_parent(G_OBJECT_GET_CLASS(object));
 	parent->finalize(object);
@@ -81,5 +83,6 @@ t_hub_game	*hub_game_new(const t_game_info *info)
 			HUB_GAME_ID, info->id,
 			HUB_GAME_PATH, info->path,
 			HUB_GAME_COMMAND, info->command,
+			HUB_GAME_COVER, info->cover,
 			NULL));
 }

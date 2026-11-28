@@ -62,6 +62,7 @@
 # define HUB_GAME_ID "id"
 # define HUB_GAME_PATH "path"
 # define HUB_GAME_COMMAND "command"
+# define HUB_GAME_COVER "cover"
 # define HUB_GAME_STATE "state"
 # define HUB_NOTIFY_STATE "notify::state"
 # define HUB_NOTIFY_VIEW "notify::visible-child-name"
@@ -83,12 +84,16 @@
 # define HUB_STEAM_PLATFORM "Steam"
 # define HUB_STEAM_STATE "AppState"
 # define HUB_STEAM_RUN "steam://rungameid/%s"
+# define HUB_STEAM_COVERS ".local/share/Steam/appcache/librarycache"
+# define HUB_STEAM_COVER_TALL "library_600x900.jpg"
+# define HUB_STEAM_COVER_SMALL "library_capsule.jpg"
 
 # define HUB_CONFIG_DIR "gaming_hub"
 # define HUB_PLATFORMS_FILE "platforms.ini"
 # define HUB_PLAT_FOLDER "folder"
 # define HUB_PLAT_EXTS "extensions"
 # define HUB_PLAT_COMMAND "command"
+# define HUB_PLAT_COVER "cover"
 # define HUB_HOME_PREFIX "~/"
 # define HUB_ROOT_DIR '/'
 # define HUB_ROOT_PATH "/"
@@ -134,5 +139,6 @@
 
 # define HUB_GAMEMODE "gamemoderun"
 # define HUB_FILE_MARK "%f"
+# define HUB_ID_MARK "%i"
 
 #endif

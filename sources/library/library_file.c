@@ -50,6 +50,7 @@ void	hub_library_entry(GListStore *store, GKeyFile *file,
 	game->id = g_key_file_get_string(file, group, HUB_GAME_ID, NULL);
 	game->path = g_key_file_get_string(file, group, HUB_GAME_PATH, NULL);
 	game->command = g_key_file_get_string(file, group, HUB_GAME_COMMAND, NULL);
+	game->cover = g_key_file_get_string(file, group, HUB_GAME_COVER, NULL);
 	if (game->name == NULL)
 		g_printerr("%s: [%s] has no %s=, skipped\n",
 			HUB_LIBRARY_FILE, group, HUB_GAME_NAME);

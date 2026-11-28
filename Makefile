@@ -18,6 +18,10 @@ BIN_DIR = ${PREFIX}/bin
 
 DESKTOP = ch.bitminded.GamingHub.desktop
 
+APP_ID = ch.bitminded.GamingHub
+ICON_SRC = assets/branding/icons/remote_icon.svg
+ICON_DIR = ${PREFIX}/share/icons/hicolor/scalable/apps
+
 APP_DIR = ${PREFIX}/share/applications
 
 CC = cc
@@ -93,7 +97,9 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/library_state.c \
 	sources/library/library_drives.c \
 	sources/library/library_tiles.c \
-	sources/library/library_view.c
+	sources/library/library_view.c \
+	sources/library/library_steam_cover.c \
+	sources/library/covers.c
 
 SOURCES = sources/main.c \
 	sources/utils.c \

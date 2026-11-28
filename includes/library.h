@@ -99,6 +99,7 @@ void		hub_platform_add(GKeyFile *file, const t_platform *plat,
 
 // paths.c
 void		hub_path_expand(gchar **path);
+gchar		*hub_platform_cover(const gchar *pattern, const gchar *id);
 
 // names.c
 void		hub_name_clear(t_dump_name *dump);
@@ -155,6 +156,7 @@ void		hub_tile_setup(GtkSignalListItemFactory *self, GObject *object,
 void		hub_tile_bind(GtkSignalListItemFactory *self, GObject *object,
 				gpointer user_data);
 GtkWidget	*hub_build_grid(t_hub *hub);
+void		hub_tile_cover(GtkWidget *slot, const t_hub_game *game);
 
 // library_view.c
 void		hub_view_focus(t_library *library);
@@ -162,5 +164,12 @@ void		hub_view_save(const gchar *view);
 void		hub_view_changed(GObject *self,
 				GParamSpec *pspec, gpointer user_data);
 void		hub_view_load(t_library *library);
+
+// library_steam_cover.c
+gchar		*hub_steam_cover_find(const gchar *dir, const gchar *name);
+gchar		*hub_steam_cover(const gchar *id);
+
+// covers.c
+GdkTexture	*hub_cover_load(const gchar *path);
 
 #endif

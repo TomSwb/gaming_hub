@@ -47,6 +47,8 @@ void	hub_platform_read(GKeyFile *file, GKeyFile *platform,
 			HUB_PLAT_FOLDER, NULL);
 	plat.command = g_key_file_get_string(platform, plat.name,
 			HUB_PLAT_COMMAND, NULL);
+	plat.cover = g_key_file_get_string(platform, plat.name,
+			HUB_PLAT_COVER, NULL);
 	plat.extensions = g_key_file_get_string_list(platform, plat.name,
 			HUB_PLAT_EXTS, NULL, NULL);
 	if (!plat.folder || !plat.extensions || !plat.command)
@@ -55,10 +57,12 @@ void	hub_platform_read(GKeyFile *file, GKeyFile *platform,
 	else
 	{
 		hub_path_expand(&plat.folder);
+		hub_path_expand(&plat.cover);
 		hub_platform_folder(file, &plat);
 	}
 	g_free(plat.folder);
 	g_free(plat.command);
+	g_free(plat.cover);
 	g_strfreev(plat.extensions);
 }
 
@@ -107,17 +111,21 @@ void	hub_platform_add(GKeyFile *file, const t_platform *plat,
 	t_game_info	info;
 	gchar		*path;
 	t_dump_name	dump;
+	gchar		*cover;
 
 	hub_name_parse(name, &dump);
 	path = g_build_filename(plat->folder, name, NULL);
 	hub_disc_check(path, &dump);
+	cover = hub_platform_cover(plat->cover, dump.id);
 	info.source = GAME_EMULATOR;
 	info.platform = plat->name;
 	info.name = dump.title;
 	info.id = dump.id;
 	info.command = plat->command;
+	info.cover = cover;
 	info.path = path;
 	hub_library_remember(file, &info);
 	hub_name_clear(&dump);
 	g_free(path);
+	g_free(cover);
 }

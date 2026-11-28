@@ -22,3 +22,18 @@ void	hub_path_expand(gchar **path)
 	g_free(*path);
 	*path = full;
 }
+
+gchar	*hub_platform_cover(const gchar *pattern, const gchar *id)
+{
+	gchar	**parts;
+	gchar	*cover;
+
+	if (!pattern || !id)
+		return (NULL);
+	parts = g_strsplit(pattern, HUB_ID_MARK, -1);
+	cover = g_strjoinv(id, parts);
+	g_strfreev(parts);
+	if (!g_file_test(cover, G_FILE_TEST_IS_REGULAR))
+		g_clear_pointer(&cover, g_free);
+	return (cover);
+}

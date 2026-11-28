@@ -52,6 +52,7 @@ typedef enum e_game_prop
 	GAME_PROP_ID,
 	GAME_PROP_PATH,
 	GAME_PROP_COMMAND,
+	GAME_PROP_COVER,
 	GAME_PROP_STATE,
 	GAME_PROP_COUNT
 }	t_game_prop;
@@ -176,6 +177,7 @@ typedef struct s_hub_game
 	gchar			*id;
 	gchar			*path;
 	gchar			*command;
+	gchar			*cover;
 	t_game_state	state;
 	gchar			*drive;
 }	t_hub_game;
@@ -188,6 +190,7 @@ typedef struct s_game_info
 	const gchar		*id;
 	const gchar		*path;
 	const gchar		*command;
+	const gchar		*cover;
 }	t_game_info;
 
 typedef struct s_platform
@@ -196,6 +199,7 @@ typedef struct s_platform
 	gchar		*folder;
 	gchar		**extensions;
 	gchar		*command;
+	gchar		*cover;
 }	t_platform;
 
 typedef struct s_hub_game_class

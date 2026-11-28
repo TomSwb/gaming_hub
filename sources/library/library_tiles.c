@@ -16,6 +16,7 @@ GtkWidget	*hub_tile_slot(void)
 {
 	GtkWidget	*slot;
 	GtkWidget	*image;
+	GtkWidget	*picture;
 
 	slot = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	gtk_widget_set_size_request(slot, HUB_TILE_WIDTH, HUB_TILE_HEIGHT);
@@ -24,6 +25,11 @@ GtkWidget	*hub_tile_slot(void)
 	gtk_image_set_pixel_size(GTK_IMAGE(image), HUB_TILE_ICON);
 	gtk_widget_set_vexpand(image, TRUE);
 	gtk_box_append(GTK_BOX(slot), image);
+	picture = gtk_picture_new();
+	gtk_picture_set_content_fit(GTK_PICTURE(picture), GTK_CONTENT_FIT_CONTAIN);
+	gtk_widget_set_vexpand(picture, TRUE);
+	gtk_widget_set_visible(picture, FALSE);
+	gtk_box_append(GTK_BOX(slot), picture);
 	return (slot);
 }
 
@@ -56,18 +62,13 @@ void	hub_tile_bind(GtkSignalListItemFactory *self, GObject *object,
 	t_hub_game	*game;
 	GtkWidget	*tile;
 	GtkWidget	*name;
-	GtkWidget	*image;
 
 	(void)self;
 	(void)user_data;
 	game = hub_game_cast(gtk_list_item_get_item(GTK_LIST_ITEM(object)));
 	tile = gtk_list_item_get_child(GTK_LIST_ITEM(object));
-	image = gtk_widget_get_first_child(gtk_widget_get_first_child(tile));
 	name = gtk_widget_get_next_sibling(gtk_widget_get_first_child(tile));
-	if (game->source == GAME_STEAM)
-		gtk_image_set_from_icon_name(GTK_IMAGE(image), HUB_ICON_STEAM);
-	else
-		gtk_image_set_from_icon_name(GTK_IMAGE(image), HUB_ICON_GAME);
+	hub_tile_cover(gtk_widget_get_first_child(tile), game);
 	gtk_label_set_text(GTK_LABEL(name), game->name);
 	gtk_label_set_text(GTK_LABEL(gtk_widget_get_next_sibling(name)),
 		game->platform);
@@ -95,4 +96,26 @@ GtkWidget	*hub_build_grid(t_hub *hub)
 	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), view);
 	gtk_widget_set_vexpand(scroll, TRUE);
 	return (scroll);
+}
+
+void	hub_tile_cover(GtkWidget *slot, const t_hub_game *game)
+{
+	GtkWidget	*image;
+	GtkWidget	*picture;
+	GdkTexture	*texture;
+
+	image = gtk_widget_get_first_child(slot);
+	picture = gtk_widget_get_last_child(slot);
+	if (game->cover)
+	{
+		texture = hub_cover_load(game->cover);
+		gtk_picture_set_paintable(GTK_PICTURE(picture), GDK_PAINTABLE(texture));
+		g_clear_object(&texture);
+	}
+	if (game->source == GAME_STEAM)
+		gtk_image_set_from_icon_name(GTK_IMAGE(image), HUB_ICON_STEAM);
+	else
+		gtk_image_set_from_icon_name(GTK_IMAGE(image), HUB_ICON_GAME);
+	gtk_widget_set_visible(image, game->cover == NULL);
+	gtk_widget_set_visible(picture, game->cover != NULL);
 }
