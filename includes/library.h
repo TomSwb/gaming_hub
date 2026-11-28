@@ -166,7 +166,7 @@ void		hub_view_changed(GObject *self,
 				GParamSpec *pspec, gpointer user_data);
 void		hub_view_load(t_library *library);
 
-// library_steam_cover.c
+// steam_cover.c
 gchar		*hub_steam_cover_find(const gchar *dir, const gchar *name);
 gchar		*hub_steam_cover(const gchar *id);
 

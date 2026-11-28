@@ -75,7 +75,6 @@ void	hub_tile_bind(GtkSignalListItemFactory *self, GObject *object,
 	hub_item_state(tile, game);
 	g_signal_connect(game, HUB_NOTIFY_STATE,
 		G_CALLBACK(hub_item_notify), tile);
-	hub_tile_cover(gtk_widget_get_first_child(tile), game, user_data);
 }
 
 GtkWidget	*hub_build_grid(t_hub *hub)
