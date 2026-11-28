@@ -21,7 +21,7 @@ The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in 
 | 14 | Hide + Show hidden | 1–2 h |
 | 15 | Add manually | 2 h |
 | 16 | Grouping, Edit game dialog, group-by | 4–7 h |
-| 17 | Covers (**done next, right after step 12**: decided 28 Nov; the numbers stay) | 2–3 h |
+| 17 | Covers (done right after step 12, decided 28 Nov; the numbers stay) | 2–3 h (done 28 Nov, ~1.6 h) |
 | 18 | Wrap-up: fps check (`glmark2`), norm, CPU / RAM | ~0.5 h |
 
 ## Step 1: look by hand (22 Nov, ~0.3 h)
@@ -636,3 +636,75 @@ Found while testing the grid: plan page on a present game, Steam2TB unplugged, *
 Bugs on the way: norminette's 25 lines counted with the declarations and the blank line (Claude's count left them out: `hub_library_activate` at 26), the second `set_child` instead of `set_vexpand`, `last` kept only at the pick (Refresh lost a clicked game), a header line one space short after the rename, `///` in `library.h`.
 
 Code `gaming_hub` `27bde89` … `e95f6d0`.
+
+## Step 17: covers (28 Nov, ~1.6 h)
+
+Every tile now shows its game's cover: **72 of 74 games**, fitted inside the 160 × 240 slot without stretching. The two French GameCube discs have no cover file and show my wife's controller, which since this step is also the hub's app icon. Each cover is loaded once per run, already scaled, and kept in memory, so rescans, Refresh and scrolling never load it again. 7 pieces: look by hand, decisions, the cover path, the slot, loading one cover, the cache, checks; plus the controller as placeholder and app icon (asked during the step).
+
+### Piece 1: by hand
+
+| Source | Covers | Size | Where |
+| --- | --- | --- | --- |
+| Steam | 47 / 47 | 43 are 300 × 450 JPEGs, 4 are 600 × 900 **PNGs named `.jpg`** (all 2:3) | `library_600x900.jpg` for 40 games (39 directly in `<appid>/`, 1 a hash folder down), `library_capsule.jpg` for 7 (always a hash folder down) |
+| Dolphin | 9 / 11 | 160 × 224 (5:7) | `~/.var/app/org.DolphinEmu.dolphin-emu/cache/dolphin-emu/GameCovers/<ID>.png`; none for the French `GLZF69`, `GSMF52` |
+| PrimeHack | 3 / 3 | PNG | its **own** `~/.var/app/io.github.shiiion.primehack/cache/dolphin-emu/GameCovers/<ID>.png`: empty until "Download Game Covers from GameTDB" was switched on in PrimeHack (Config → Interface, 28 Nov) |
+| PCSX2 | 13 / 13 | 512 × 736 (about 5:7) | `~/.var/app/net.pcsx2.PCSX2/config/PCSX2/covers/<serial>.jpg`; the 13th (`SLES-54423`, dumped after 22 Nov) fetched with Tools → Cover Downloader on 28 Nov |
+
+- The cover folder depends on the **emulator**, not the console (PrimeHack's Metroids use PrimeHack's folder).
+- The format must come from the file's content, never its name.
+- All covers are on the internal SSD, so they show while Steam2TB is unplugged. Steam's 48 px `steam_icon_<appid>` icons (found at step 12) aren't needed.
+- `file` on a JPEG prints the print density (`density 72x72`) before the pixel size: the **last** `NxN` is the size.
+
+### Decisions (28 Nov)
+
+| # | Question | Decided | Rejected |
+| --- | --- | --- | --- |
+| 1 | Where a game's cover path is found | **A. At scan time, stored.** Steam: found from the app id; emulators: a **`cover=` pattern** per `platforms.ini` section with `%i` = the game's ID (like `%f` in `command=`). Saved as `cover=` in `library.ini` and a seventh property on the game. `bind` only reads a field, no emulator names in the code, a game on an unplugged drive keeps its last `cover=` | B. at `bind` (folder reads in the main loop while scrolling), C. when `library.ini` is read into the list (`platforms.ini` isn't known there) |
+| 2 | The widget | **A.** A `GtkPicture` (`GTK_CONTENT_FIT_CONTAIN`) next to the `GtkImage` in the slot, one of them shown | B. the slot's child swapped at each bind, C. a picture only (the 64 px icon blown up to 160 px) |
+| 3 | Loading and scaling | **A.** `gdk_pixbuf_new_from_file_at_scale` to fit 160 × 240 (shape kept, format read from the content), then `gdk_memory_texture_new` on the pixel bytes: ~150 KB per cover, ~11 MB for 72 | B. full-size textures (~50 MB), C. `gdk_texture_new_for_pixbuf`: **deprecated since GTK 4.20**, a warning, so `-Werror` stops the build, D. glycin (a new library) |
+| 4 | Where loading runs | First A (a `GTask` per tile); **changed to B after measuring** piece 5: in the main loop, cached. On the NVMe SSD the first screenful and fast scrolling showed no delay, and starting on the list or on the grid felt the same (the ⅓ s at startup is the scan). Background loading is noted in v2 for slow disks | A. background `GTask` per tile (threads for a delay that can't be felt), C. all covers loaded in the background after each rescan |
+| 5 | The in-memory cache | **A.** A `GHashTable` in `t_library`, path → texture, both owned by the table, kept all run (a rescan never empties it); a failed load stored as `NULL` so it isn't retried; freed at exit. Against it: a cover that changes on disk shows after a restart | B. the texture on the game (every rescan builds new games: each return to the library would reload everything, and late results would land on dead objects), C. a size-limited cache |
+| 6 | A disk cache | **A. None**: the sources are read once per run | B. own thumbnails in `~/.cache/gaming_hub/covers/` (+0.5–1 h for no visible gain), C. GNOME's shared thumbnail cache (128 / 256 px only) |
+| 7 | The details | (a) the key is `cover=`; (b) optional and quiet when missing; (c) the file is checked at scan time and `cover=` stored only when it exists, else the key is removed (so the two French discs never try, and a dump without an ID gets none); (d) Steam: `library_600x900.jpg` directly, then one folder down, then `library_capsule.jpg` the same two ways | `covers=`; a missing key skipped with a line; stored always |
+| 8 | The placeholder (asked during the step) | **A.** My wife's controller for **every** tile without a cover, installed as the app's icon by `make install` (`ch.bitminded.GamingHub.svg` in `~/.local/share/icons/hicolor/scalable/apps`) and looked up by name; the `.desktop` file uses it too | B. compiled into the program (a GResource: the styling step), C. loaded from the repo's path (breaks once installed) |
+
+### The chain
+
+```
+every rescan
+├─ hub_steam_app_add → hub_steam_cover(id)            library_600x900.jpg, then library_capsule.jpg
+│  └─ hub_steam_cover_find(dir, name)                  <appid>/<name>, else <appid>/<hash>/<name>
+├─ hub_platform_add → hub_platform_cover(pattern, id)  cover= with %i replaced, kept only if the file exists
+└─ hub_library_remember                                cover= written, or removed when NULL
+fill: hub_library_entry                                cover= → game->cover
+
+tile: [slot: controller | picture (contain)] [name] [platform] [state]
+bind → hub_tile_cover(slot, game, covers)
+       └─ hub_cover_get(covers, path)                  in the table → borrowed; else loaded once and stored
+          └─ hub_cover_load(path)                      pixbuf at scale → memory texture
+```
+
+### Pieces
+
+| Piece | What | Where |
+| --- | --- | --- |
+| `cover` property | a seventh string: struct field, `GAME_PROP_COVER`, `t_game_info.cover` (borrowed), `HUB_GAME_COVER`, init / finalize / new / install / set / get; written by `hub_library_remember`, read by `hub_library_entry`. **Trap (as with `command`):** both scanners must set `info.cover` | `structs.h`, `defaults.h`, `hub_game.c`, `hub_game_props.c`, `library_entry.c`, `library_file.c` |
+| `hub_steam_cover_find` | the name directly in the folder, else in each entry one level down (an entry that is a file fails the test by itself); `g_clear_pointer` frees and clears in one call; the `GDir` closed on both ways out | `steam_cover.c` |
+| `hub_steam_cover` | the app's folder under the home folder (`HUB_STEAM_COVERS`), the tall name first, then the capsule | `steam_cover.c` |
+| `hub_platform_cover` | no pattern or no ID → `NULL`; C has no "replace", so `g_strsplit` at `%i` and `g_strjoinv` with the ID; kept only if `g_file_test` says it's a regular file. Called **after** the disc check, which can fill in the ID | `paths.c` |
+| `t_platform.cover` | the section's pattern, owned, `~/` expanded, not required | `platforms.c` |
+| Slot | a `GtkPicture` (contain, `vexpand`, hidden) as the slot's last child; the controller set once, at setup | `library_tiles.c` |
+| `hub_tile_cover` | the texture from the cache when the game has a cover; the paintable set on **every** bind (`NULL` included, so a reused tile keeps nothing); icon or picture shown by whether there **is a texture**, so a failed load shows the controller | `library_tiles.c` |
+| `hub_cover_load` | 25 lines, 5 locals: pixbuf at scale, `GDK_MEMORY_R8G8B8` or `R8G8B8A8` (`gdk_pixbuf_get_has_alpha`), `gdk_pixbuf_read_pixel_bytes`, `gdk_memory_texture_new` with the rowstride (a row can be padded); `bytes` and `pixbuf` unreffed; one line for a broken file | `covers.c` |
+| `hub_cover_get` | `g_hash_table_lookup_extended` tells "not loaded yet" from "stored as `NULL`" (plain `lookup` can't); a miss loads and inserts a **copy** of the path; returned borrowed | `covers.c` |
+| `hub_cover_free` | the table's value free (`GDestroyNotify`, so no cast), `NULL`-safe | `covers.c` |
+| `t_library.covers` | `g_hash_table_new_full(g_str_hash, g_str_equal, g_free, hub_cover_free)` in `hub_build_library`, before the grid; the grid factory's `bind` user data; `g_hash_table_destroy` through `g_clear_pointer` at exit in `hub_gfree_hub` (the three `g_clear_object` moved there too, for the 25 lines) | `library_build.c`, `library_tiles.c`, `utils.c`, `inits_2.c` |
+| App icon | `make install`: `remote_icon.svg` → `ch.bitminded.GamingHub.svg` (644), `gtk-update-icon-cache`, `Icon=ch.bitminded.GamingHub`; `make uninstall` removes it. `HUB_ICON_GAME` is the app id, `HUB_ICON_STEAM` removed. Replacing `remote_icon.svg` and running `make install` again changes the logo (no rebuild) | `Makefile`, `defaults.h` |
+
+**Tests:** `cover=` lines in `library.ini`: 0 with the property only, 47 after Steam (the folder-down 600 × 900 and a capsule-only game checked), 72 after the emulators, none for `GLZF69`; the grid with covers fitted (screenshot `assets/historic/library_done/covers_showing.png`), the controller on the two French discs and in the app grid; no delay at startup (list and grid start alike), no stutter scrolling, Refresh clicked fast lags only a little (the rescan); `make norm` clean; **0.0–0.5 % CPU at rest, ~136 MB** (+18 MB: the 72 covers and the image loaders).
+
+**Noted:** a cover that changes on disk shows after a hub restart (the cache is kept all run); background loading for slow disks is in the v2 plan; Heroic's covers when that source comes.
+
+Bugs on the way: two spaces before an `=`, the visibility lines left after the `if` block (a failed load would show an empty card instead of the controller), `hub_tile_cover` called twice in `bind`, the header block named `library_steam_cover.c`. Claude's first size check read the JPEG density instead of the size.
+
+Code `gaming_hub` `6e95109` … `9e1f608`.
