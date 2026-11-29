@@ -32,7 +32,7 @@ gboolean	hub_edit_year(GtkWidget *entry, gint *year)
 
 void	hub_edit_write(GKeyFile *file, t_manual *manual, gint year)
 {
-	const char	*key;
+	const gchar	*key;
 	gchar		*text;
 
 	key = manual->game->key;
