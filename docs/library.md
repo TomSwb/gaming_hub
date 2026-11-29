@@ -20,7 +20,7 @@ The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in 
 | 13 | Search, filters, A–Z sort (filters remembered + Reset added 29 Nov) | 1.5–2.5 h → 2–3 h (done 29 Nov, ~1.8 h) |
 | 14 | Hide + Show hidden | 1–2 h (done 29 Nov, ~0.8 h) |
 | 15 | Add manually (done right after step 17, decided 28 Nov 22:41; the numbers stay) | 2 h (done 28 Nov, ~1.3 h) |
-| 16 | Grouping, Edit game dialog, group-by: split on 29 Nov into **16a** (data + Edit game dialog) and **16b** (grouping, section headers, Group by, new filters) | 4–7 h (16a done 29 Nov, ~2.3 h for 2–3 h; 16b 2–4 h) |
+| 16 | Grouping, Edit game dialog, group-by: split on 29 Nov into **16a** (data + Edit game dialog) and **16b** (grouping, section headers, Group by, new filters) | 4–7 h (done 29 Nov, ~4.4 h: 16a ~2.3 h for 2–3 h, 16b ~2.1 h for 2–4 h) |
 | 17 | Covers (done right after step 12, decided 28 Nov; the numbers stay) | 2–3 h (done 28 Nov, ~1.6 h) |
 | 18 | Wrap-up: fps check (`glmark2`), norm, CPU / RAM | ~0.5 h |
 
@@ -1104,3 +1104,106 @@ universe=Mario
 **Bugs on the way:** in `hub_edit_fill` the universe and series lines were merged (`if (game->universe)` filling the series entry): the universe never showed, a universe without a series gave a `CRITICAL` (`gtk_editable_set_text` with `NULL`), and the next Save would have erased a series shown nowhere. Fixed the same minute.
 
 Code `gaming_hub` `be6d74d`, `fcc0f3c`.
+
+## Step 16b: grouping, section headers, Group by (29 Nov, ~2.1 h)
+
+The library is now **grouped**: by default universe → series → "Other <universe> games" → Standalone, with a bold **header** above each group in the list view (the grid keeps the same order without headers: `GtkGridView` has none). A **Group by** drop-down (Universe → series, Platform, Source, None) sits in a third row with two new filters, **Universe** and **Tag**; all three are remembered in `settings.ini`, Reset clears the two filters but not Group by. My whole library got its universes, series, years and tags in one go (a script I checked, below).
+
+| # | Piece | State |
+| --- | --- | --- |
+| 1 | Decisions (12 questions) | done 29 Nov, 16:20–16:24 |
+| 2a | The counts: series per universe, real series, others (one `GHashTable`) | done |
+| 2b | Each game's `group`, `section` and `order` keys (the rules) | done |
+| 3 | Two custom sorters: `order`, and `section` as the section sorter | done |
+| 4 | The header factory on the list view | done |
+| 5a | The Group by drop-down (third row), its modes, saved | done |
+| 5b | "None" without headers (the factory kept, switched off) | done |
+| 6 | Universe and Tag filters, saved, cleared by Reset | done |
+| 7 | Real data for the 77 games (`apply_groups.py`, checked by me) | done |
+| 8 | Checks, review (a leak fixed: below) | done |
+
+### Decisions (29 Nov, 16:20–16:24, all A)
+
+| # | Question | Decided | Rejected |
+| --- | --- | --- | --- |
+| 1 | How to sort | **A.** keys built once per game at each rescan and Group by change: `group` (the header text), `section` (equal for one group), `order` (section + year + name); names through `g_utf8_casefold` + `g_utf8_collate_key` (the same A–Z as before); one `GtkCustomSorter` on `order` replaces the `GtkStringSorter`, one on `section` is the section sorter; every comparison is one `g_strcmp0` | B. a chain of sorters per mode, swapped |
+| 2 | Header levels | **A.** one header per group: "Mario · Super Mario Galaxy", "Other Mario games", "Standalone"; a universe with no real series, or with one and nothing else (Jak & Daxter), or a series named like its universe → just the universe; "Other …" only next to a real series | B. universe headers only |
+| 3 | Order in a group | **A.** real series by year (none → after), then A–Z; every other group A–Z | B. by year everywhere |
+| 4 | What the rules count | **A.** every game in the library (hidden and filtered-out ones too): headers don't change while searching | B. the games shown |
+| 5 | Grid | **A.** the same order, no headers (`GtkGridView` has no header factory, also in GTK 4.24) | B. the grid A–Z |
+| 6 | None | **A.** no headers: the list's header factory set to `NULL` (kept in `t_library.headers`, put back for the other modes), A–Z | B. one empty header |
+| 7 | Group by | **A.** a drop-down saved by name as `group=`, not cleared by Reset (a view choice like List / Grid) | B. cleared by Reset |
+| 8 | New filters | **A.** Universe (built from the games, like Platform) and Tag (fixed list); no Series filter | B. + Series, C. none |
+| 9 | Crossovers | **A.** under their own universe only; Tag → Crossover lists them all (one universe per game in the file) | B. under every universe |
+| 10 | Where | **A.** a third row: Group by · Universe · Tag (the second row is as wide as half the screen and `hub_build_library_tools` at 25 lines) | B. the second row, C. Group by in the top row |
+| 11 | Collapsible groups | **A.** not now (v2 note) | B. in 16b |
+| 12 | Header look | **A.** a left-aligned bold label (the theme's `heading` class), 12 px above; styled later | B. with a game count |
+
+### The chain
+
+```
+hub_library_rescan: scans → fill → hub_groups_update → check → hub_choice_refresh (Platform, Universe) → save → reselect
+hub_groups_update(library)
+├─ counts: GHashTable, keys owned (g_free), values GINT_TO_POINTER counts, keys joined with a tab:
+│    hub_groups_pass(TRUE):  series⇥U⇥S += 1 per game
+│    hub_groups_pass(FALSE): hub_group_kind: series⇥U⇥S >= 2 → real⇥U⇥S (+ reals⇥U on its first game) ; else others⇥U
+├─ every game: hub_game_group_by(library, game, counts) by the Group by position (t_group_by):
+│    UNIVERSE → hub_game_group: no universe → "Standalone" / section "1"
+│                               else hub_game_header (the rules) + hub_group_section ("0⇥u⇥0⇥s" or "0⇥u⇥1")
+│    PLATFORM → platform / casefolded platform   SOURCE → the Source filter's own name / "%d"   NONE → NULL / ""
+│    → hub_game_keys: group, section owned by the game; order = section⇥year⇥collate(casefold(name))
+│         year: 0000 outside a real series, the year inside it, 9999 when it has none
+└─ gtk_sorter_changed on both sorters → the model sorts again, the sections follow
+
+store → GtkFilterListModel (every filter: search, platform, source, state, hidden, universe, tag)
+      → GtkSortListModel (sorter: order ; section sorter: section) → shared selection → list (+ header factory) / grid
+header factory: hub_header_setup (label, heading, start, 12 px top) ; hub_header_bind (the section's first game's group)
+third row (hub_build_group_row, built before the filters row so the saved choices can be restored)
+  Group by "notify::selected" ─ swapped → hub_group_changed: factory on / NULL → hub_groups_update → save → scroll
+  Universe, Tag: hub_build_choice (filter appended, swapped → hub_filters_apply)
+```
+
+### Pieces
+
+| Piece | What | Where |
+| --- | --- | --- |
+| `t_hub_game.group`, `.section`, `.order` | owned, never saved; `NULL` in `hub_game_init`, freed in `hub_game_finalize` (the frees were missing at first: below) and replaced by `hub_game_keys` | `structs.h`, `hub_game.c` |
+| `t_group_by` | `GROUP_UNIVERSE`, `GROUP_PLATFORM`, `GROUP_SOURCE`, `GROUP_NONE`: the order of `HUB_GROUP_CHOICES` | `structs.h` |
+| `hub_group_key`, `hub_group_add`, `hub_group_get` | one key (`g_strjoin`: a `NULL` series ends it); +1 (the table takes the key: `g_hash_table_insert` frees a duplicate); read and free the key, so `hub_group_key(…)` can be passed straight in | `group_count.c` |
+| `hub_group_kind`, `hub_groups_pass` | the second pass for one game; one walk over the store, first or second pass | `group_count.c` (full at 5) |
+| `hub_groups_update` | the table, both passes, every game's keys, the table destroyed, both sorters told | `group_keys.c` |
+| `hub_game_keys`, `hub_group_section`, `hub_game_header`, `hub_game_group` | the three keys; the section key; the header text; universe → series mode for one game | `group_keys.c` (full at 5) |
+| `hub_sort_order`, `hub_sort_section` | the two `GCompareDataFunc`s (plain `const` casts: `hub_game_cast` would drop the `const`) | `group_sort.c` |
+| `hub_header_setup`, `hub_header_bind` | the header factory; `gtk_list_header_get_item` = the section's first game (borrowed) | `group_sort.c` |
+| `hub_game_group_by` | the mode → one game's keys; Source names read from the Source filter's `GtkStringList` (position + 1) | `group_sort.c` (full at 5) |
+| `hub_library_chain` | `gtk_sort_list_model_new` takes the order sorter (transfer full); the section sorter set (transfer none) then unreffed | `library_build.c` |
+| `hub_build_list` | the header factory: `t_library.headers` keeps its first reference (freed in `hub_gfree_hub`), `t_library.list` the view | `library_build.c`, `utils.c` |
+| `hub_build_library_page` | the third row inserted after the top row, then the filters row after it (so the filters row lands in the middle and the Group by drop-down exists when `hub_filters_load` runs) | `library_build.c` |
+| `hub_build_group_row`, `hub_group_changed`, `hub_tag_match` | the row (Group by, Universe, Tag); the Group by handler; the tag filter (`hub_game_has_tag`) | `group_row.c` |
+| `hub_choice_refresh` | was `hub_platforms_list`: any drop-down built from one field (drop-down, store, offset), the choice kept by name; called for Platform and Universe | `library_platforms.c` |
+| `hub_universe_match` | the universe filter (a game without one never matches a picked universe) | `library_platforms.c` |
+| `hub_filters_pick` | the six saved drop-downs restored (out of `hub_filters_load`, which is back to 21 lines) | `library_tools.c` (full at 5) |
+| Settings, Reset | `group=`, `universe=`, `tag=` by name in `hub_settings_put`; Reset sets Universe and Tag to "All" | `library_view.c`, `library_reset.c` |
+| `hub_widget_init` | the library's widget pointers (out of `hub_library_init`, which was full at 25) | `inits_2.c` |
+| Texts and keys | `HUB_GROUP_SEP`, `HUB_COUNT_…`, `HUB_SERIES_MIN`, `HUB_STANDALONE`, `HUB_GROUP_SERIES` / `_OTHER`, `HUB_SECTION_FIRST` / `_LAST`, `HUB_ORDER_FORMAT`, `HUB_YEAR_UNKNOWN`, `HUB_HEADER_CSS`, `HUB_GROUP_LABEL` / `_CHOICES` / `_KEY`, `HUB_UNIVERSE_ALL` / `_KEY`, `HUB_TAG_CHOICES` / `_KEY` | `defaults.h` |
+
+Four new files (`group_count.c` 5 functions, `group_keys.c` 5, `group_sort.c` 5, `group_row.c` 3) in the Makefile.
+
+**My library's data (piece 7):** the 77 sections listed with an `awk` one-liner, a universe / series / year / tags proposal for each game written by Claude and checked by me (Donkey Kong inside Mario, DC with a "Batman: Arkham" series and Justice League Heroes under Other DC games, Tomb Raider as two trilogies, one-game franchises Standalone, "Asterix" without the accent so the group sorts right, seven cleaner `title=`s without ™ / ®), applied with a Python script with the hub closed (backup `library.ini.bak-16b`, only those keys touched). The result: 22 groups and Standalone (15 games); 17 games tagged Local multiplayer, one Crossover.
+
+```ini
+# settings.ini
+[library]
+…
+group=Universe → series
+universe=All universes
+tag=All tags
+```
+
+**Tests:** the counts printed and checked by hand (piece 2a), then the header of every game (2b); the list and the grid sorted by group, series by year (Jak 2001 → 2005); headers bold with space above; a search keeping only its groups' headers; a series emptied → its games moving to "Other Mario games" and back; Platform (GameCube … Wii), Source (Steam, Emulator, Manual), None (no header, A–Z); Group by remembered and kept by Reset; the whole library's groups after the script; Universe (Mario, Tomb Raider), Tag (Crossover: 1, Local multiplayer: 17), combined with each other and a search; saved, restored, reset, kept by Refresh. **0.0–0.5 % CPU at rest, ~135 MiB** (138 252 KiB RES, +2 MiB); `make norm` clean.
+
+**Review:** every connect fits its handler; ownership as in the table. **Bug:** `group`, `section` and `order` were set to `NULL` in `init` and replaced by `hub_game_keys`, but not freed in `finalize`: three strings per game lost at every rescan, growing all evening. Fixed (`97530f2`). Rule kept: an owned field needs its `NULL` in `init`, a free when replaced, and a free in `finalize`.
+
+**Noted:** the group names sort by character codes after `g_utf8_casefold` (an accented first letter would sort after "z"; names keep the right A–Z through their collate key); collapsible groups and grid headers are v2 ideas. **Next (extra, decided 29 Nov):** cover thumbnails in the list rows, before step 18.
+
+Code `gaming_hub` `97b71e3`, `97530f2`.
