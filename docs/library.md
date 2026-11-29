@@ -17,7 +17,7 @@ The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in 
 | 10 | Three states, live drives | 2–3 h (done 28 Nov, ~2.8 h) |
 | 11 | ~~Silent session log + play history~~ | moved to v2 on 28 Nov (with the "recently played" sort) |
 | 12 | Grid + toggle | 2 h (done 28 Nov, ~2.3 h, with keeping the selection after a rescan, added that day; + ~0.15 h fixing an older freeze) |
-| 13 | Search, filters, A–Z sort | 1.5–2.5 h |
+| 13 | Search, filters, A–Z sort (filters remembered + Reset added 29 Nov) | 1.5–2.5 h → 2–3 h (done 29 Nov, ~1.8 h) |
 | 14 | Hide + Show hidden | 1–2 h |
 | 15 | Add manually (done right after step 17, decided 28 Nov 22:41; the numbers stay) | 2 h (done 28 Nov, ~1.3 h) |
 | 16 | Grouping, Edit game dialog, group-by | 4–7 h |
@@ -816,3 +816,100 @@ cover=/home/tomswb/Emulation/covers/opengoal/SCES-50361.jpg
 Bugs on the way: `hub_manual_text`'s test the wrong way round (`== '\0'`: a typed name would have read as empty); `gtk_file_filter_add_pixbuf_formats` deprecated (caught by me before compiling).
 
 Code `gaming_hub` `4e238a1`.
+
+## Step 13: search, filters, A–Z sort (29 Nov, ~1.8 h)
+
+A second row under the top row finds a game fast in the list and the grid: a **search box** (case and accents ignored, each typed word starts a word of the name), three drop-downs (**platform**, built from the games; **source**; **state**) and **Reset filters**; every game sorted **A–Z**. Typing anywhere on the library page goes into the search box. The search and the three choices are remembered in `settings.ini` next to `view=`, so the list comes back filtered the same way after the plan page or a restart. Games join or leave the list live when a drive is plugged in or out. Screenshot: `assets/historic/library_done/filters_done.png`.
+
+| # | Piece | State |
+| --- | --- | --- |
+| 1 | Decisions (the model chain + 8 questions) | done 29 Nov, 00:03–00:14 |
+| 2 | The chain with A–Z: `hub_library_chain` | done (from 08:33) |
+| 3 | The second row with the search box, typing caught on the page | done |
+| 4 | The search filter (`hub_search_match`, `hub_filters_apply`) | done (a crash fixed: below) |
+| 5 | The Source drop-down and the reusable `hub_build_choice` | done |
+| 6 | The State drop-down | done |
+| 7 | The list follows state changes (drives) | done |
+| 8 | The Platform drop-down, built from the games at each rescan | done |
+| 9 | The picked platform kept by name across a rescan | done |
+| 10 | Saving: `hub_view_save` → `hub_settings_save` (five keys) | done |
+| 11 | Loading at startup | done |
+| 12 | Reset filters | done |
+| 13 | Scrolling to the selected game after a filter change, focus left alone | done |
+| 14 | Review, clean-up | done |
+
+### Decisions (29 Nov, 00:03–00:14 and during the pieces)
+
+| # | Question | Decided | Rejected |
+| --- | --- | --- | --- |
+| 0 | Model chain | **A.** `GListStore` → `GtkFilterListModel` (a `GtkEveryFilter`) → `GtkSortListModel` → the shared `GtkSingleSelection`: the sorter only orders what passes, and step 16's group-by sorter replaces only the sorter at the end | B. sort, then filter (same result, all 77 sorted every time) |
+| 1 | Where the controls go | **A.** a second row: the search box stretching on the left, then the drop-downs, Reset at the end | B. squeezed into the full top row |
+| 2 | Search match | **A.** a custom filter with `g_str_match_string` on the name: case and accents ignored ("asterix" finds "Astérix"), each typed word must start a word of the name ("jak", "mario gal"; not "rix") | B. `GtkStringFilter` (anywhere in the name, case only) |
+| 3 | Drop-down choices | **A.** platforms built from the games at each rescan (OpenGOAL, PrimeHack appear by themselves), source and state from fixed lists; "All …" first | B. all fixed |
+| 4 | A–Z | **A.** a `GtkStringSorter` on `name`, case ignored, no special handling for "The" or numbers ("007 – Nightfire" first) | B. articles skipped, numbers by value |
+| 5 | Remember? | **B.** the search and the three choices saved in `settings.ini` like `view=`, **plus a Reset filters button**; the search text saved too. Steps 14 and 16 add one key and one Reset line per new filter. Coming back from the plan page needs nothing: the widgets live as long as the hub | A. start unfiltered at each launch |
+| 6 | Selected game filtered out | **A.** GTK selects a nearby game, then it is scrolled into view | B. remember it and select it again when it reappears |
+| 7 | A state changes (drive) | **A.** the list follows at once: one `gtk_filter_changed` after each check round | B. only at the next rescan |
+| 8 | Typing to search | **A.** `gtk_search_entry_set_key_capture_widget` on the library page | B. click into the box first |
+
+Also decided on the way: a `GtkSearchEntry` in a plain row, not a `GtkSearchBar` (the bar slides in and out: it would hide the drop-downs, and a remembered filter would be invisible); the handlers connected with **`g_signal_connect_swapped`**, so one function (`hub_filters_apply`) is the handler of the search box and of all three drop-downs and Reset needs only to set values; choices saved **by name** (readable, a new source at the end in v2 doesn't break anything, and one find-by-name serves the three drop-downs).
+
+### The chain
+
+```
+library.games (GListStore, filled by the rescan)
+└─ GtkFilterListModel  ← library.filters (GtkEveryFilter, borrowed): search, platform, source, state (custom filters)
+   └─ GtkSortListModel ← GtkStringSorter on "name"     library.sorted (borrowed; step 16 swaps the sorter)
+      └─ GtkSingleSelection (library.selection) → list view + grid view
+
+second row (hub_build_library_tools, inserted after the top row once the chain exists)
+  search entry   "search-changed"   ─┐
+  Platform / Source / State           ├─ swapped → hub_filters_apply(library)
+    "notify::selected"               ─┘     gtk_filter_changed(every, DIFFERENT) → hub_settings_save → hub_view_focus(NONE)
+  Reset filters  "clicked" → hub_filters_reset: the three drop-downs to 0, search emptied (their own signals apply + save)
+hub_library_check (drives, rescan)  → gtk_filter_changed only (no save, no scroll)
+hub_library_rescan                  → … check → hub_platforms_list (rebuilt, the picked name kept) → save → reselect
+startup: hub_filters_load           → settings.ini read once into a GKeyFile, then the four values set
+```
+
+Positions now count in the filtered, sorted list. Nothing had to change for that: `hub_library_activate`, `hub_library_reselect` and `hub_view_focus` already went through the selection.
+
+### Pieces
+
+| Piece | What | Where |
+| --- | --- | --- |
+| `t_library` | `filters` (`GtkEveryFilter *`), `sorted` (`GtkSortListModel *`), `search`, `platform`, `source`, `state` (`GtkWidget *`): all **borrowed** (the filter model owns the filter, the selection the sort model, the row the widgets), `NULL` in `hub_library_init` (now 24 lines: the next field needs a second init function) | `structs.h`, `inits_2.c` |
+| `hub_library_chain` | empty `GtkEveryFilter` (lets everything through) → `gtk_filter_list_model_new` (takes the store and the filter) → `gtk_property_expression_new(hub_game_get_type(), NULL, "name")` → `gtk_string_sorter_new` (takes the expression; ignores case by default) → `gtk_sort_list_model_new` (takes both) → `gtk_single_selection_new` (takes the sort model). No unref: each object belongs to the next | `library_build.c` (full at 5) |
+| `hub_build_library_tools` | the row: search entry (`hexpand`, placeholder `HUB_SEARCH_HINT`, key capture on the page), its custom filter appended to `filters`, the three drop-downs, Reset, then `hub_filters_load`. Inserted with `gtk_box_insert_child_after` **after** `hub_build_library`, because the filters must exist (24 lines) | `library_tools.c` |
+| `hub_search_match` | a `GtkCustomFilterFunc`: the entry's text (borrowed), empty → `TRUE`, else `g_str_match_string(text, name, TRUE)` | `library_tools.c` |
+| `hub_filters_apply` | the one handler (connected swapped): `gtk_filter_changed` on the every filter (`GTK_FILTER_CHANGE_DIFFERENT`: typing narrows, deleting widens), save, scroll | `library_tools.c` |
+| `hub_filters_load` | `settings.ini` loaded once; `hub_choice_pick` × 3, then the search text with `gtk_editable_set_text`. The saves fired while setting are harmless: the values come from the `GKeyFile` in memory | `library_tools.c` |
+| `hub_build_choice` | a drop-down from a `;` list (`g_strsplit` → `gtk_drop_down_new_from_strings`, which copies → `g_strfreev`), stored in a slot (4th parameter), its custom filter (data: the drop-down, borrowed) appended, `notify::selected` connected swapped | `library_choices.c` |
+| `hub_source_match`, `hub_state_match` | choice 0 → `TRUE`; else `(guint)field + 1 == picked` (the cast for `-Wsign-compare`); the texts in `HUB_SOURCE_CHOICES` / `HUB_STATE_CHOICES` must follow the enums' order | `library_choices.c` |
+| `hub_choice_name` | the picked choice's text, borrowed (`""` when nothing is picked: `g_key_file_set_string` refuses `NULL`) | `library_choices.c` |
+| `hub_choice_pick` | a saved name found with `gtk_string_list_find` (GTK 4.18+; `G_MAXUINT` when missing) and selected; with `add` (platform only) a missing name is appended as a placeholder, because the platform list is still empty at startup | `library_choices.c` (full at 5) |
+| `hub_platform_match` | choice 0 or nothing picked → `TRUE`; else the game's platform equals the picked string | `library_platforms.c` |
+| `hub_platforms_names` | every game's platform once (`g_ptr_array_find_with_equal_func` + `g_str_equal`), A–Z with `g_ptr_array_sort_values` + `g_strcmp0`, `NULL`-ended; the strings **borrowed** from the games (the store keeps them alive), the array the caller's | `library_platforms.c` |
+| `hub_platforms_list` | after each rescan: the picked name copied, everything after "All platforms" replaced in one `gtk_string_list_splice`, the name found again (missing → 0). Without the copy it only seemed to work: the drop-down keeps a **position**, right only while the list before it doesn't change (tested with a manual "AmigaTest" on platform "Amiga") | `library_platforms.c` |
+| `hub_filters_reset`, `hub_build_reset` | the three drop-downs to 0, the search to `""`; the button connected swapped | `library_reset.c` |
+| `hub_settings_save` / `hub_settings_put` | `hub_view_save` renamed: one write for the whole `[library]` section, `view`, `search`, `platform`, `source`, `state` (choices by name) | `library_view.c` (full at 5) |
+| `hub_view_focus` | a `GtkListScrollFlags` parameter: `GTK_LIST_SCROLL_FOCUS` for the view switch and the rescan, `GTK_LIST_SCROLL_NONE` after a filter change (scrolls without taking the focus out of the search box); nothing selected → focus only when asked | `library_view.c` |
+| `hub_library_check` | one `gtk_filter_changed` after the loop: a filter model doesn't watch its items' properties, so `notify::state` alone never re-filters | `library_state.c` |
+| Texts and keys | `HUB_SEARCH_HINT`, `HUB_SOURCE_CHOICES`, `HUB_STATE_CHOICES`, `HUB_NOTIFY_CHOICE`, `HUB_PLATFORM_ALL`, `HUB_RESET_LABEL`, `HUB_SEARCH_KEY`, `HUB_PLATFORM_KEY`, `HUB_SOURCE_KEY`, `HUB_STATE_KEY` | `defaults.h` |
+
+Four new files (`library_tools.c` 4 functions, `library_choices.c` 5, `library_platforms.c` 3, `library_reset.c` 2) in the Makefile.
+
+```ini
+[library]
+view=grid
+search=jak
+platform=PS2
+source=All sources
+state=Ready
+```
+
+**Tests:** A–Z in both views ("007 – Agent Under Fire" first); "jak", "mario gal", "asterix" (finds Astérix), "rix" (nothing); each drop-down alone and combined with the others and a search; unplugging Steam2TB with "Ready" picked (its games leave and come back live); the picked platform kept after Refresh, the plan page and a new manual platform; `settings.ini` written with the five keys, timer values and comment kept; a restart restores everything; `platform=Amiga` and `source=Bogus` fall back to "All"; no `[library]` section → all "All", list view; Reset; typing anywhere goes into the box, the focus stays there while the list shrinks; `make norm` clean.
+
+**Bugs on the way:** the search box connected with `g_signal_connect` instead of `_swapped` (the handler got the entry as its `t_library *`: a crash on the first search; the drop-down, connected swapped, worked), a leftover `gtk_box_append(row, hub->library.platform)` before the platform drop-down existed (a `CRITICAL` at each start), the enum-order comments placed under the wrong define.
+
+Code `gaming_hub` `021e69a`, `6893ef2`, `d5fdc6b`, `2afa477`.
