@@ -73,6 +73,15 @@ typedef enum e_game_state
 	GAME_NOT_INSTALLED
 }	t_game_state;
 
+// order must follow HUB_GROUP_CHOICES
+typedef enum e_group_by
+{
+	GROUP_UNIVERSE,
+	GROUP_PLATFORM,
+	GROUP_SOURCE,
+	GROUP_NONE
+}	t_group_by;
+
 // === Structs === //
 
 typedef struct s_computer
@@ -186,6 +195,9 @@ typedef struct s_hub_game
 	gchar			*series;
 	gint			year;
 	gchar			**tags;
+	gchar			*group;
+	gchar			*section;
+	gchar			*order;
 }	t_hub_game;
 
 typedef struct s_game_info
@@ -244,6 +256,11 @@ typedef struct s_library
 	GtkWidget			*hidden;
 	GtkWidget			*hide;
 	GtkWidget			*edit;
+	GtkWidget			*group;
+	GtkWidget			*list;
+	GtkWidget			*universe;
+	GtkWidget			*tag;
+	GtkListItemFactory	*headers;
 	t_hub_game			*picked;
 	t_hub_game			*last;
 	GtkWidget			*next;

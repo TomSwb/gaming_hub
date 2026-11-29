@@ -51,7 +51,7 @@ GPtrArray	*hub_names_list(GListModel *games, glong offset)
 	return (names);
 }
 
-void	hub_platforms_list(t_library *library)
+void	hub_choice_refresh(GtkWidget *choice, GListModel *games, glong offset)
 {
 	GtkStringList	*list;
 	GPtrArray		*names;
@@ -59,11 +59,10 @@ void	hub_platforms_list(t_library *library)
 	guint			pos;
 
 	list = GTK_STRING_LIST(gtk_drop_down_get_model(
-				GTK_DROP_DOWN(library->platform)));
+				GTK_DROP_DOWN(choice)));
 	old = g_strdup(gtk_string_list_get_string(list,
-				gtk_drop_down_get_selected(GTK_DROP_DOWN(library->platform))));
-	names = hub_names_list(G_LIST_MODEL(library->games),
-			G_STRUCT_OFFSET(t_hub_game, platform));
+				gtk_drop_down_get_selected(GTK_DROP_DOWN(choice))));
+	names = hub_names_list(games, offset);
 	gtk_string_list_splice(list, 1,
 		g_list_model_get_n_items(G_LIST_MODEL(list)) - 1,
 		(const char *const *)names->pdata);
@@ -73,6 +72,19 @@ void	hub_platforms_list(t_library *library)
 		pos = gtk_string_list_find(list, old);
 	if (pos == G_MAXUINT)
 		pos = 0;
-	gtk_drop_down_set_selected(GTK_DROP_DOWN(library->platform), pos);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(choice), pos);
 	g_free(old);
+}
+
+gboolean	hub_universe_match(gpointer item, gpointer user_data)
+{
+	GtkDropDown		*choice;
+	GtkStringObject	*picked;
+
+	choice = GTK_DROP_DOWN(user_data);
+	picked = gtk_drop_down_get_selected_item(choice);
+	if (picked == NULL || gtk_drop_down_get_selected(choice) == 0)
+		return (TRUE);
+	return (g_strcmp0(hub_game_cast(item)->universe,
+			gtk_string_object_get_string(picked)) == 0);
 }

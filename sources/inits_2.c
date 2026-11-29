@@ -25,14 +25,7 @@ void	hub_library_init(t_hub *hub)
 	hub->library.selection = NULL;
 	hub->library.filters = NULL;
 	hub->library.sorted = NULL;
-	hub->library.search = NULL;
-	hub->library.platform = NULL;
-	hub->library.source = NULL;
-	hub->library.state = NULL;
-	hub->library.views = NULL;
-	hub->library.hidden = NULL;
-	hub->library.hide = NULL;
-	hub->library.edit = NULL;
+	hub->library.headers = NULL;
 	hub->library.picked = NULL;
 	hub->library.last = NULL;
 	hub->library.next = NULL;
@@ -42,7 +35,24 @@ void	hub_library_init(t_hub *hub)
 	hub->library.file_path = NULL;
 	hub->library.volumes = NULL;
 	hub->library.covers = NULL;
+	hub_widget_init(hub);
 	hub_manual_init(hub);
+}
+
+void	hub_widget_init(t_hub *hub)
+{
+	hub->library.search = NULL;
+	hub->library.platform = NULL;
+	hub->library.source = NULL;
+	hub->library.state = NULL;
+	hub->library.views = NULL;
+	hub->library.hidden = NULL;
+	hub->library.hide = NULL;
+	hub->library.edit = NULL;
+	hub->library.group = NULL;
+	hub->library.list = NULL;
+	hub->library.universe = NULL;
+	hub->library.tag = NULL;
 }
 
 void	hub_manual_init(t_hub *hub)

@@ -185,11 +185,33 @@
 # define HUB_STATE_KEY "state"
 # define HUB_HIDDEN_KEY "hidden"
 
-# define HUB_TILE_CSS "card"
-# define HUB_CSS_ERROR "error"
-
 # define HUB_GAMEMODE "gamemoderun"
 # define HUB_FILE_MARK "%f"
 # define HUB_ID_MARK "%i"
+
+# define HUB_GROUP_SEP "\t"
+# define HUB_COUNT_SERIES "series"
+# define HUB_COUNT_REAL "real"
+# define HUB_COUNT_REALS "reals"
+# define HUB_COUNT_OTHERS "others"
+# define HUB_SERIES_MIN 2
+# define HUB_STANDALONE "Standalone"
+# define HUB_GROUP_SERIES "%s · %s"
+# define HUB_GROUP_OTHER "Other %s games"
+# define HUB_SECTION_FIRST "0"
+# define HUB_SECTION_LAST "1"
+# define HUB_ORDER_FORMAT "%s\t%04d\t%s"
+# define HUB_YEAR_UNKNOWN 9999
+# define HUB_GROUP_LABEL "Group by"
+# define HUB_GROUP_CHOICES "Universe → series;Platform;Source;None"
+# define HUB_GROUP_KEY "group"
+# define HUB_UNIVERSE_ALL "All universes"
+# define HUB_TAG_CHOICES "All tags;Crossover;Local multiplayer"
+# define HUB_UNIVERSE_KEY "universe"
+# define HUB_TAG_KEY "tag"
+
+# define HUB_TILE_CSS "card"
+# define HUB_CSS_ERROR "error"
+# define HUB_HEADER_CSS "heading"
 
 #endif

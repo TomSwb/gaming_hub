@@ -205,6 +205,7 @@ GtkWidget	*hub_build_library_tools(t_hub *hub, GtkWidget *page);
 gboolean	hub_search_match(gpointer item, gpointer user_data);
 void		hub_filters_apply(t_library *library);
 void		hub_filters_load(t_library *library);
+void		hub_filters_pick(GKeyFile *file, t_library *library);
 
 // library_choices.c
 GtkWidget	*hub_build_choice(t_library *library, const gchar *choices,
@@ -218,7 +219,9 @@ void		hub_choice_pick(GKeyFile *file, const gchar *key, GtkWidget *choice,
 // library_platforms.c
 gboolean	hub_platform_match(gpointer item, gpointer user_data);
 GPtrArray	*hub_names_list(GListModel *games, glong offset);
-void		hub_platforms_list(t_library *library);
+void		hub_choice_refresh(GtkWidget *choice, GListModel *games,
+				glong offset);
+gboolean	hub_universe_match(gpointer item, gpointer user_data);
 
 // library_reset.c
 void		hub_filters_reset(t_library *library);
@@ -263,5 +266,40 @@ const gchar	*hub_edit_check(t_manual *manual, gint *year);
 void		hub_edit_manual_save(GKeyFile *file, t_manual *manual);
 GtkWidget	*hub_edit_remove_button(t_hub *hub);
 void		hub_edit_remove(GtkButton *self, gpointer user_data);
+
+// group_count.c
+gchar		*hub_group_key(const gchar *kind, const gchar *universe,
+				const gchar *series);
+void		hub_group_add(GHashTable *counts, gchar *key);
+gint		hub_group_get(GHashTable *counts, gchar *key);
+void		hub_group_kind(GHashTable *counts, const t_hub_game *game);
+void		hub_groups_pass(GListModel *games, GHashTable *counts,
+				gboolean first);
+
+// group_keys.c
+void		hub_groups_update(t_library *library);
+void		hub_game_keys(t_hub_game *game, gchar *group, gchar *section,
+				gboolean dated);
+gchar		*hub_group_section(const gchar *universe, const gchar *series);
+gchar		*hub_game_header(const t_hub_game *game, GHashTable *counts,
+				gboolean real);
+void		hub_game_group(t_hub_game *game, GHashTable *counts);
+
+// group_sort.c
+gint		hub_sort_order(gconstpointer a, gconstpointer b,
+				gpointer user_data);
+gint		hub_sort_section(gconstpointer a, gconstpointer b,
+				gpointer user_data);
+void		hub_header_setup(GtkSignalListItemFactory *self, GObject *object,
+				gpointer user_data);
+void		hub_header_bind(GtkSignalListItemFactory *self, GObject *object,
+				gpointer user_data);
+void		hub_game_group_by(t_library *library, t_hub_game *game,
+				GHashTable *counts);
+
+// group_row.c
+GtkWidget	*hub_build_group_row(t_library *library);
+void		hub_group_changed(t_library *library);
+gboolean	hub_tag_match(gpointer item, gpointer user_data);
 
 #endif

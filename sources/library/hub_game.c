@@ -61,6 +61,9 @@ void	hub_game_init(GTypeInstance *instance, gpointer klass)
 	game->series = NULL;
 	game->year = 0;
 	game->tags = NULL;
+	game->group = NULL;
+	game->section = NULL;
+	game->order = NULL;
 }
 
 void	hub_game_finalize(GObject *object)

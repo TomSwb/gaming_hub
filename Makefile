@@ -113,7 +113,11 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/edit_fields.c \
 	sources/library/edit_choices.c \
 	sources/library/edit_save.c \
-	sources/library/edit_manual.c
+	sources/library/edit_manual.c \
+	sources/library/group_count.c \
+	sources/library/group_keys.c \
+	sources/library/group_sort.c \
+	sources/library/group_row.c
 
 SOURCES = sources/main.c \
 	sources/utils.c \

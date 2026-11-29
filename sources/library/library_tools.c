@@ -70,9 +70,7 @@ void	hub_filters_load(t_library *library)
 	file = g_key_file_new();
 	if (g_key_file_load_from_file(file, path, G_KEY_FILE_NONE, NULL))
 	{
-		hub_choice_pick(file, HUB_PLATFORM_KEY, library->platform, TRUE);
-		hub_choice_pick(file, HUB_SOURCE_KEY, library->source, FALSE);
-		hub_choice_pick(file, HUB_STATE_KEY, library->state, FALSE);
+		hub_filters_pick(file, library);
 		gtk_check_button_set_active(GTK_CHECK_BUTTON(library->hidden),
 			g_key_file_get_boolean(file, HUB_VIEW_GROUP,
 				HUB_HIDDEN_KEY, NULL));
@@ -84,4 +82,14 @@ void	hub_filters_load(t_library *library)
 	}
 	g_key_file_free(file);
 	g_free(path);
+}
+
+void	hub_filters_pick(GKeyFile *file, t_library *library)
+{
+	hub_choice_pick(file, HUB_PLATFORM_KEY, library->platform, TRUE);
+	hub_choice_pick(file, HUB_UNIVERSE_KEY, library->universe, TRUE);
+	hub_choice_pick(file, HUB_SOURCE_KEY, library->source, FALSE);
+	hub_choice_pick(file, HUB_STATE_KEY, library->state, FALSE);
+	hub_choice_pick(file, HUB_TAG_KEY, library->tag, FALSE);
+	hub_choice_pick(file, HUB_GROUP_KEY, library->group, FALSE);
 }

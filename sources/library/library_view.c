@@ -97,4 +97,10 @@ void	hub_settings_put(GKeyFile *file, t_library *library)
 		hub_choice_name(library->state));
 	g_key_file_set_boolean(file, HUB_VIEW_GROUP, HUB_HIDDEN_KEY,
 		gtk_check_button_get_active(GTK_CHECK_BUTTON(library->hidden)));
+	g_key_file_set_string(file, HUB_VIEW_GROUP, HUB_GROUP_KEY,
+		hub_choice_name(library->group));
+	g_key_file_set_string(file, HUB_VIEW_GROUP, HUB_UNIVERSE_KEY,
+		hub_choice_name(library->universe));
+	g_key_file_set_string(file, HUB_VIEW_GROUP, HUB_TAG_KEY,
+		hub_choice_name(library->tag));
 }

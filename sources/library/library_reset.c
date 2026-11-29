@@ -19,6 +19,8 @@ void	hub_filters_reset(t_library *library)
 	gtk_drop_down_set_selected(GTK_DROP_DOWN(library->state), 0);
 	gtk_editable_set_text(GTK_EDITABLE(library->search), "");
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(library->hidden), FALSE);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(library->universe), 0);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(library->tag), 0);
 }
 
 GtkWidget	*hub_build_reset(t_library *library)

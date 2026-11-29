@@ -19,8 +19,14 @@ void	hub_library_rescan(t_hub *hub)
 	hub_steam_scan(hub->library.file);
 	hub_platforms_scan(hub->library.file);
 	hub_library_fill(&hub->library);
+	hub_groups_update(&hub->library);
 	hub_library_check(&hub->library);
-	hub_platforms_list(&hub->library);
+	hub_choice_refresh(hub->library.platform,
+		G_LIST_MODEL(hub->library.games), G_STRUCT_OFFSET(t_hub_game,
+			platform));
+	hub_choice_refresh(hub->library.universe,
+		G_LIST_MODEL(hub->library.games), G_STRUCT_OFFSET(t_hub_game,
+			universe));
 	hub_library_save(&hub->library);
 	hub_library_reselect(&hub->library);
 }

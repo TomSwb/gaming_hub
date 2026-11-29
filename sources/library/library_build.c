@@ -39,6 +39,7 @@ GtkWidget	*hub_build_library(t_hub *hub)
 GtkWidget	*hub_build_list(t_hub *hub)
 {
 	GtkListItemFactory	*factory;
+	GtkListItemFactory	*header;
 	GtkWidget			*view;
 	GtkWidget			*scroll;
 
@@ -48,6 +49,13 @@ GtkWidget	*hub_build_list(t_hub *hub)
 	g_signal_connect(factory, "unbind", G_CALLBACK(hub_item_unbind), NULL);
 	view = gtk_list_view_new(GTK_SELECTION_MODEL(hub->library.selection),
 			factory);
+	hub->library.list = view;
+	header = gtk_signal_list_item_factory_new();
+	g_signal_connect(header, "setup",
+		G_CALLBACK(hub_header_setup), NULL);
+	g_signal_connect(header, "bind", G_CALLBACK(hub_header_bind), NULL);
+	gtk_list_view_set_header_factory(GTK_LIST_VIEW(view), header);
+	hub->library.headers = header;
 	g_signal_connect(view, "activate", G_CALLBACK(hub_library_activate), hub);
 	scroll = gtk_scrolled_window_new();
 	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), view);
@@ -74,6 +82,8 @@ GtkWidget	*hub_build_library_page(t_hub *hub)
 	gtk_center_box_set_center_widget(GTK_CENTER_BOX(row),
 		hub_build_game_buttons(hub));
 	gtk_box_insert_child_after(GTK_BOX(page),
+		hub_build_group_row(&hub->library), row);
+	gtk_box_insert_child_after(GTK_BOX(page),
 		hub_build_library_tools(hub, page), row);
 	gtk_stack_switcher_set_stack(GTK_STACK_SWITCHER(switcher),
 		GTK_STACK(hub->library.views));
@@ -88,17 +98,18 @@ void	hub_library_refresh(GtkButton *self, gpointer user_data)
 
 void	hub_library_chain(t_library *library)
 {
-	GtkExpression		*name;
+	GtkCustomSorter		*section;
 	GtkFilterListModel	*filtered;
 	GtkSortListModel	*sorted;
 
 	library->filters = gtk_every_filter_new();
 	filtered = gtk_filter_list_model_new(G_LIST_MODEL(library->games),
 			GTK_FILTER(library->filters));
-	name = gtk_property_expression_new(hub_game_get_type(), NULL,
-			HUB_GAME_NAME);
 	sorted = gtk_sort_list_model_new(G_LIST_MODEL(filtered),
-			GTK_SORTER(gtk_string_sorter_new(name)));
+			GTK_SORTER(gtk_custom_sorter_new(hub_sort_order, NULL, NULL)));
+	section = gtk_custom_sorter_new(hub_sort_section, NULL, NULL);
+	gtk_sort_list_model_set_section_sorter(sorted, GTK_SORTER(section));
+	g_object_unref(section);
 	library->sorted = sorted;
 	library->selection = gtk_single_selection_new(G_LIST_MODEL(sorted));
 }
