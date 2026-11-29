@@ -36,6 +36,7 @@ GtkWidget	*hub_build_library_tools(t_hub *hub, GtkWidget *page)
 	gtk_box_append(GTK_BOX(row), hub_build_choice(&hub->library,
 			HUB_STATE_CHOICES, hub_state_match, &hub->library.state));
 	gtk_box_append(GTK_BOX(row), hub_build_reset(&hub->library));
+	gtk_box_append(GTK_BOX(row), hub_build_hidden(&hub->library));
 	hub_filters_load(&hub->library);
 	return (row);
 }
@@ -72,6 +73,9 @@ void	hub_filters_load(t_library *library)
 		hub_choice_pick(file, HUB_PLATFORM_KEY, library->platform, TRUE);
 		hub_choice_pick(file, HUB_SOURCE_KEY, library->source, FALSE);
 		hub_choice_pick(file, HUB_STATE_KEY, library->state, FALSE);
+		gtk_check_button_set_active(GTK_CHECK_BUTTON(library->hidden),
+			g_key_file_get_boolean(file, HUB_VIEW_GROUP,
+				HUB_HIDDEN_KEY, NULL));
 		search = g_key_file_get_string(file, HUB_VIEW_GROUP, HUB_SEARCH_KEY,
 				NULL);
 		if (search)

@@ -55,6 +55,7 @@ void	hub_game_init(GTypeInstance *instance, gpointer klass)
 	game->cover = NULL;
 	game->state = GAME_READY;
 	game->drive = NULL;
+	game->hidden = FALSE;
 }
 
 void	hub_game_finalize(GObject *object)

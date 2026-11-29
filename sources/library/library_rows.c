@@ -59,6 +59,11 @@ void	hub_item_state(GtkWidget *widget, const t_hub_game *game)
 		return ;
 	}
 	gtk_widget_set_opacity(widget, HUB_ROW_DIM);
+	if (game->hidden)
+	{
+		gtk_label_set_text(GTK_LABEL(label), HUB_HIDDEN);
+		return ;
+	}
 	if (game->state == GAME_NOT_INSTALLED)
 	{
 		gtk_label_set_text(GTK_LABEL(label), HUB_NOT_INSTALLED);

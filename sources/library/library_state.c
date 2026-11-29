@@ -94,12 +94,15 @@ void	hub_library_check(t_library *library)
 		game = hub_game_cast(
 				g_list_model_get_item(G_LIST_MODEL(library->games), i));
 		hub_game_check(game, mounts);
+		if (game->hidden && game->state == GAME_READY)
+			hub_hide_set(library, game, FALSE);
 		g_object_notify(G_OBJECT(game), HUB_GAME_STATE);
 		g_object_unref(game);
 		i++;
 	}
 	gtk_filter_changed(GTK_FILTER(library->filters),
 		GTK_FILTER_CHANGE_DIFFERENT);
+	hub_hide_update(library);
 	g_list_free_full(mounts, (GDestroyNotify)g_unix_mount_entry_free);
 }
 

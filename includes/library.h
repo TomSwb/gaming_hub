@@ -223,4 +223,11 @@ void		hub_platforms_list(t_library *library);
 void		hub_filters_reset(t_library *library);
 GtkWidget	*hub_build_reset(t_library *library);
 
+// library_hide.c
+gboolean	hub_hidden_match(gpointer item, gpointer user_data);
+GtkWidget	*hub_build_hidden(t_library *library);
+void		hub_hide_set(t_library *library, t_hub_game *game, gboolean hidden);
+void		hub_hide_clicked(t_library *library);
+void		hub_hide_update(t_library *library);
+
 #endif

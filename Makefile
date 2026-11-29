@@ -107,7 +107,8 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/library_tools.c \
 	sources/library/library_choices.c \
 	sources/library/library_platforms.c \
-	sources/library/library_reset.c
+	sources/library/library_reset.c \
+	sources/library/library_hide.c
 
 SOURCES = sources/main.c \
 	sources/utils.c \

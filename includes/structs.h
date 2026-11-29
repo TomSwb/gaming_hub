@@ -180,6 +180,7 @@ typedef struct s_hub_game
 	gchar			*cover;
 	t_game_state	state;
 	gchar			*drive;
+	gboolean		hidden;
 }	t_hub_game;
 
 typedef struct s_game_info
@@ -228,6 +229,8 @@ typedef struct s_library
 	GtkWidget			*source;
 	GtkWidget			*state;
 	GtkWidget			*views;
+	GtkWidget			*hidden;
+	GtkWidget			*hide;
 	t_hub_game			*picked;
 	t_hub_game			*last;
 	GtkWidget			*next;

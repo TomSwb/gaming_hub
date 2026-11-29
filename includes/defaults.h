@@ -64,6 +64,7 @@
 # define HUB_GAME_COMMAND "command"
 # define HUB_GAME_COVER "cover"
 # define HUB_GAME_STATE "state"
+# define HUB_GAME_HIDDEN "hidden"
 # define HUB_NOTIFY_STATE "notify::state"
 # define HUB_NOTIFY_VIEW "notify::visible-child-name"
 
@@ -114,6 +115,9 @@
 # define HUB_NOTIFY_CHOICE "notify::selected"
 # define HUB_PLATFORM_ALL "All platforms"
 # define HUB_RESET_LABEL "Reset filters"
+# define HUB_HIDDEN_LABEL "Show hidden"
+# define HUB_HIDE_LABEL "Hide"
+# define HUB_UNHIDE_LABEL "Unhide"
 
 # define HUB_MANUAL_BUTTON "Add a game …"
 # define HUB_MANUAL_TITLE "Game not showing? Add it manually"
@@ -138,6 +142,7 @@
 # define HUB_PLAYING "Playing %s"
 # define HUB_PLUG_IN "Plug in %s"
 # define HUB_NOT_INSTALLED "Not installed"
+# define HUB_HIDDEN "Hidden"
 # define HUB_ROW_DIM 0.5
 # define HUB_NOT_READY "%s: not ready, not started\n"
 
@@ -157,6 +162,7 @@
 # define HUB_PLATFORM_KEY "platform"
 # define HUB_SOURCE_KEY "source"
 # define HUB_STATE_KEY "state"
+# define HUB_HIDDEN_KEY "hidden"
 
 # define HUB_TILE_CSS "card"
 

@@ -30,6 +30,8 @@ void	hub_library_init(t_hub *hub)
 	hub->library.source = NULL;
 	hub->library.state = NULL;
 	hub->library.views = NULL;
+	hub->library.hidden = NULL;
+	hub->library.hide = NULL;
 	hub->library.picked = NULL;
 	hub->library.last = NULL;
 	hub->library.next = NULL;
@@ -39,6 +41,11 @@ void	hub_library_init(t_hub *hub)
 	hub->library.file_path = NULL;
 	hub->library.volumes = NULL;
 	hub->library.covers = NULL;
+	hub_manual_init(hub);
+}
+
+void	hub_manual_init(t_hub *hub)
+{
 	hub->library.manual.window = NULL;
 	hub->library.manual.name = NULL;
 	hub->library.manual.command = NULL;
