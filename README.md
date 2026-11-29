@@ -8,7 +8,7 @@ A small GTK4 window for my laptop screen while I game on the TV or projector. It
 
 It is also a learning project: event-driven programming in C with GTK4, GLib/GObject, D-Bus and libpulse, all new to me.
 
-> 🚧 **Work in progress (v1).** Milestones 0–7 are done (8–29 Nov 2026): live stats, the session timer with breaks and an eye cue, auto-start through GameMode, the Sound and power sections, and the game library, the hub's home screen. Next: the styling step (colour palette and icons) and real gaming sessions. The temperature graph and FPS are planned for v2.
+> 🚧 **Work in progress (v1).** Milestones 0–7 are done (8–29 Nov 2026): live stats, the session timer with breaks and an eye cue, auto-start through GameMode, the Sound and power sections, and the game library, the hub's home screen. The styling step is done too (29 Nov): my wife's palette and icons, and a calmer layout. Next: real gaming sessions. The temperature graph and FPS are planned for v2.
 
 #### Screenshots
 
@@ -159,6 +159,7 @@ Each one is usable on its own. Full plan: [`docs/gaming-hub/game-dashboard.md`](
 - [x] 5. Headset volume and mic with libpulse: sliders and Mute for both, in sync with GNOME, follows the headset off / on (21–22 Nov)
 - [x] 6. Power profile over D-Bus, battery alerts, the Sound section (output buttons, sliders on the default devices, headset battery from BlueZ) (22 Nov)
 - [x] 7. Game library + launcher, the home screen: Steam and emulator games plus games added by hand, list and grid with covers, states that follow drives, search and filters, Hide, grouping, an Edit dialog, launching and the between-games loop (22–29 Nov; GOG / Epic through Heroic when needed)
+- [x] Styling step: my wife's five colours in `style.css` and her icons, both built into the binary as a GResource; CSS classes, a calm look while playing, the layout centred (29 Nov)
 - [ ] 8. Temperature graph with Cairo (moved to v2 on 28 Nov 2026)
 - [ ] 9. FPS from MangoHud (stretch, moved to v2 on 28 Nov 2026)
 
@@ -179,10 +180,11 @@ Dropped 20 Nov 2026: the old milestone 7 (session log, game notes, stop ritual, 
 | [`docs/bluez.md`](docs/bluez.md) | Milestone 6, step 5: the headset line, BlueZ's object manager, the default output's Bluetooth address from libpulse |
 | [`docs/sound.md`](docs/sound.md) | Milestone 6, steps 6–7: sliders on the default output and input, output buttons, the mic following, rebuilding when devices come and go |
 | [`docs/library.md`](docs/library.md) | Milestone 7: the game library, step by step (Steam's files and the KeyValues parser, emulator folders and disc names, launching and the session loop, the library file, states and live drives, grid and covers, adding and editing games, search and filters, Hide, grouping, list thumbnails, the wrap-up) |
+| [`docs/style.md`](docs/style.md) | The styling step: the palette and its roles, the resource bundle, loading the CSS, dark only, the classes, calm while playing, the layout fixes |
 
 ## Credits
 
-Colour palette and app icon (the controller) by my wife.
+Colour palette (five colours), app icon (the controller) and the break and eye-cue icons by my wife.
 
 ## Resources
 
