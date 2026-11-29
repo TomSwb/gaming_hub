@@ -19,7 +19,7 @@ GtkWidget	*hub_build_plan(t_hub *hub)
 	GtkWidget	*box_middle;
 	GtkWidget	*box_right;
 
-	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 48);
 	gtk_widget_add_css_class(box, HUB_CALM_CSS);
 	box_right = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
 	box_left = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
@@ -36,7 +36,6 @@ GtkWidget	*hub_build_plan(t_hub *hub)
 	gtk_box_append(GTK_BOX(box), box_left);
 	gtk_box_append(GTK_BOX(box), box_middle);
 	gtk_box_append(GTK_BOX(box), box_right);
-	gtk_box_set_homogeneous(GTK_BOX(box), TRUE);
 	return (box);
 }
 
@@ -76,7 +75,7 @@ GtkWidget	*hub_build_session(t_hub *hub)
 	gtk_widget_set_valign(box2, GTK_ALIGN_CENTER);
 	gtk_box_append(GTK_BOX(box), hub->library.playing);
 	gtk_box_append(GTK_BOX(box), hub->timer.countdown);
-	gtk_box_append(GTK_BOX(box), hub->timer.eye);
+	gtk_box_append(GTK_BOX(box), hub_build_eye(hub));
 	gtk_box_append(GTK_BOX(box),
 		hub_image_with_label("input-gaming-symbolic", NULL));
 	gtk_box_append(GTK_BOX(box), box2);
@@ -95,13 +94,13 @@ GtkWidget	*hub_build_break(t_hub *hub)
 	gtk_box_append(GTK_BOX(box), label);
 	icon_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
 	gtk_box_append(GTK_BOX(icon_row),
-		hub_image_with_label("preferences-desktop-accessibility-symbolic",
+		hub_image_with_label(HUB_STRETCH_ICON,
 			"Stand"));
 	gtk_box_append(GTK_BOX(icon_row),
-		hub_image_with_label("object-rotate-right-symbolic",
+		hub_image_with_label(HUB_ROLL_NECK_ICON,
 			"Roll neck & shoulder"));
 	gtk_box_append(GTK_BOX(icon_row),
-		hub_image_with_label("weather-showers-symbolic", "Drink water"));
+		hub_image_with_label(HUB_DRINK_WATER_ICON, "Drink water"));
 	gtk_widget_set_halign(icon_row, GTK_ALIGN_CENTER);
 	gtk_box_set_homogeneous(GTK_BOX(icon_row), TRUE);
 	gtk_box_append(GTK_BOX(box), icon_row);

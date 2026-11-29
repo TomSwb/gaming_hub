@@ -230,5 +230,11 @@
 # define HUB_STAT_CSS "hub-stat"
 # define HUB_TAG_CSS "hub-tag"
 # define HUB_EYE_CSS "hub-eye"
+# define HUB_SECTIONS_WIDTH 600
+# define HUB_STRETCH_ICON "hub-stretch"
+# define HUB_ROLL_NECK_ICON "hub-neck"
+# define HUB_DRINK_WATER_ICON "hub-water"
+# define HUB_ICON_EYE "hub-eye"
+# define HUB_EYE_SIZE 32
 
 #endif

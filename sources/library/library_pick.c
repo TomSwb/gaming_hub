@@ -52,18 +52,20 @@ void	hub_library_plan(t_hub *hub)
 GtkWidget	*hub_build_plan_page(t_hub *hub)
 {
 	GtkWidget	*page;
-	GtkWidget	*row;
 	GtkWidget	*back;
+	GtkWidget	*plan;
 
-	page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
-	row = gtk_center_box_new();
+	page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
 	back = gtk_button_new_with_label("Back to library");
 	g_signal_connect(back, "clicked", G_CALLBACK(hub_library_back), hub);
+	gtk_widget_set_halign(back, GTK_ALIGN_CENTER);
 	hub->library.next = gtk_label_new(NULL);
-	gtk_center_box_set_start_widget(GTK_CENTER_BOX(row), back);
-	gtk_center_box_set_center_widget(GTK_CENTER_BOX(row), hub->library.next);
-	gtk_box_append(GTK_BOX(page), row);
-	gtk_box_append(GTK_BOX(page), hub_build_plan(hub));
+	gtk_box_append(GTK_BOX(page), back);
+	gtk_box_append(GTK_BOX(page), hub->library.next);
+	plan = hub_build_plan(hub);
+	gtk_widget_set_halign(plan, GTK_ALIGN_CENTER);
+	gtk_widget_set_margin_bottom(back, 28);
+	gtk_box_append(GTK_BOX(page), plan);
 	return (page);
 }
 

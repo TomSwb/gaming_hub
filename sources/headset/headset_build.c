@@ -48,10 +48,12 @@ void	hub_build_sliders(t_hub *hub)
 void	hub_build_mute(t_hub *hub)
 {
 	hub->headset.mute_vol = gtk_toggle_button_new_with_label("Mute");
+	gtk_widget_set_halign(hub->headset.mute_vol, GTK_ALIGN_CENTER);
 	gtk_widget_set_sensitive(hub->headset.mute_vol, FALSE);
 	g_signal_connect(hub->headset.mute_vol, "toggled",
 		G_CALLBACK(hub_sink_mute_toggled), hub);
 	hub->headset.mute_mic = gtk_toggle_button_new_with_label("Mute");
+	gtk_widget_set_halign(hub->headset.mute_mic, GTK_ALIGN_CENTER);
 	gtk_widget_set_sensitive(hub->headset.mute_mic, FALSE);
 	g_signal_connect(hub->headset.mute_mic, "toggled",
 		G_CALLBACK(hub_source_mute_toggled), hub);

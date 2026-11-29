@@ -59,24 +59,21 @@ void	hub_item_state(GtkWidget *widget, const t_hub_game *game)
 	gchar		*text;
 
 	label = gtk_widget_get_last_child(widget);
-	gtk_widget_set_opacity(widget, 1.0);
-	if (game->state == GAME_READY)
-	{
-		gtk_label_set_text(GTK_LABEL(label), "");
-		return ;
-	}
 	gtk_widget_set_opacity(widget, HUB_ROW_DIM);
-	if (game->hidden)
-	{
-		gtk_label_set_text(GTK_LABEL(label), HUB_HIDDEN);
-		return ;
-	}
-	if (game->state == GAME_NOT_INSTALLED)
-	{
-		gtk_label_set_text(GTK_LABEL(label), HUB_NOT_INSTALLED);
-		return ;
-	}
-	text = g_strdup_printf(HUB_PLUG_IN, ft_strrchr(game->drive, '/') + 1);
+	gtk_widget_remove_css_class(label, HUB_CSS_ERROR);
+	if (game->state == GAME_READY)
+		text = g_strdup("");
+	else if (game->hidden)
+		text = g_strdup(HUB_HIDDEN);
+	else if (game->state == GAME_NOT_INSTALLED)
+		text = g_strdup(HUB_NOT_INSTALLED);
+	else
+		text = g_strdup_printf(HUB_PLUG_IN, ft_strrchr(game->drive, '/') + 1);
+	if (game->state == GAME_READY || (!game->hidden
+			&& game->state == GAME_DRIVE_NOT_CONNECTED))
+		gtk_widget_set_opacity(widget, 1.0);
+	if (!game->hidden && game->state == GAME_DRIVE_NOT_CONNECTED)
+		gtk_widget_add_css_class(label, HUB_CSS_ERROR);
 	gtk_label_set_text(GTK_LABEL(label), text);
 	g_free(text);
 }

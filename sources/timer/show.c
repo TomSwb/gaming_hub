@@ -56,3 +56,19 @@ void	hub_show_eye(GtkWidget *label, gint seconds)
 	gtk_label_set_text(GTK_LABEL(label), text);
 	g_free(text);
 }
+
+GtkWidget	*hub_build_eye(t_hub *hub)
+{
+	GtkWidget	*row;
+	GtkWidget	*image;
+
+	row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+	image = gtk_image_new_from_icon_name(HUB_ICON_EYE);
+	gtk_image_set_pixel_size(GTK_IMAGE(image), HUB_EYE_SIZE);
+	gtk_box_append(GTK_BOX(row), image);
+	gtk_box_append(GTK_BOX(row), hub->timer.eye);
+	gtk_widget_set_halign(row, GTK_ALIGN_CENTER);
+	g_object_bind_property(hub->timer.eye, "visible", row, "visible",
+		G_BINDING_SYNC_CREATE);
+	return (row);
+}

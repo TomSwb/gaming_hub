@@ -99,8 +99,6 @@ check:checked {
 }
 
 .hub-card {
-	border: 2px solid var(--navy);
-	border-radius: 12px;
 	padding: 12px;
 }
 
