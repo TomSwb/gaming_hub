@@ -14,6 +14,7 @@
 
 void	hub_setting_hub(t_hub *hub)
 {
+	hub_style_load();
 	hub_load_timer_settings(hub);
 	hub->computer.ram = gtk_label_new("");
 	hub->computer.cpu = gtk_label_new("");

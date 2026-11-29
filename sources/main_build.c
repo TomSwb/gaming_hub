@@ -18,7 +18,7 @@ GtkWidget	*hub_build_box(t_hub *hub)
 	GtkWidget	*stack;
 
 	box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
-	hub->sections = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+	hub->sections = hub_build_sections(hub);
 	stack = gtk_stack_new();
 	gtk_stack_set_hhomogeneous(GTK_STACK(stack), FALSE);
 	hub->stack = stack;
@@ -32,9 +32,6 @@ GtkWidget	*hub_build_box(t_hub *hub)
 	gtk_box_append(GTK_BOX(box), hub_build_transit(hub));
 	gtk_box_append(GTK_BOX(box), hub->stack);
 	gtk_box_append(GTK_BOX(box), hub->sections);
-	gtk_box_append(GTK_BOX(hub->sections), hub_build_headset(hub));
-	gtk_box_append(GTK_BOX(hub->sections), hub_build_power(hub));
-	gtk_box_append(GTK_BOX(hub->sections), hub_build_stats(hub));
 	hub_show_timer_page(hub);
 	return (box);
 }
@@ -84,4 +81,18 @@ void	hub_page_changed(GObject *self, GParamSpec *pspec, gpointer user_data)
 	gtk_widget_set_visible(hub->sections, g_strcmp0(name, "library") != 0);
 	if (g_strcmp0(name, "library") == 0)
 		hub_library_rescan(hub);
+}
+
+GtkWidget	*hub_build_sections(t_hub *hub)
+{
+	GtkWidget	*sections;
+
+	sections = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+	gtk_widget_add_css_class(sections, HUB_CALM_CSS);
+	gtk_widget_set_vexpand(sections, TRUE);
+	gtk_widget_set_valign(sections, GTK_ALIGN_CENTER);
+	gtk_box_append(GTK_BOX(sections), hub_build_headset(hub));
+	gtk_box_append(GTK_BOX(sections), hub_build_power(hub));
+	gtk_box_append(GTK_BOX(sections), hub_build_stats(hub));
+	return (sections);
 }

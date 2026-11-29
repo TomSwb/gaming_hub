@@ -17,6 +17,7 @@ void	hub_timer_manager(t_hub *hub)
 	hub_create_time_spin_buttons(hub);
 	hub_timer_create_buttons(hub);
 	hub->timer.eye = gtk_label_new("");
+	gtk_widget_add_css_class(hub->timer.eye, HUB_EYE_CSS);
 	gtk_widget_set_visible(hub->timer.eye, FALSE);
 	hub_show_eye(hub->timer.eye, hub->setting.eye_sec);
 	hub->timer.sound = gtk_media_file_new_for_filename(HUB_SOUND);
@@ -50,7 +51,9 @@ void	hub_timer_create_buttons(t_hub *hub)
 	g_signal_connect(hub->timer.start, "clicked",
 		G_CALLBACK(hub_start_clicked), hub);
 	hub->timer.countdown = gtk_label_new("Not Started");
+	gtk_widget_add_css_class(hub->timer.countdown, HUB_COUNT_CSS);
 	hub->timer.transit_countdown = gtk_label_new("Not Started");
+	gtk_widget_add_css_class(hub->timer.transit_countdown, HUB_STAT_CSS);
 	hub->timer.pause = gtk_button_new_with_label("Pause");
 	g_signal_connect(hub->timer.pause, "clicked",
 		G_CALLBACK(hub_pause_clicked), hub);

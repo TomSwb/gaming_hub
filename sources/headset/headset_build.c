@@ -18,7 +18,9 @@ GtkWidget	*hub_build_headset(t_hub *hub)
 	GtkWidget	*label;
 
 	box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+	gtk_widget_add_css_class(box, HUB_CARD_CSS);
 	label = gtk_label_new("Sound:");
+	gtk_widget_add_css_class(label, HUB_HEADER_CSS);
 	hub->headset.volume = gtk_label_new("Volume: off");
 	hub->headset.mic = gtk_label_new("Mic: off");
 	hub_build_sliders(hub);

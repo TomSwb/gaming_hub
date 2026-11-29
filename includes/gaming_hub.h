@@ -63,5 +63,9 @@ GtkWidget	*hub_image_with_label(const gchar *icon, const gchar *text);
 GtkWidget	*hub_labelled(const gchar *text, GtkWidget *widget);
 void		hub_page_changed(GObject *self, GParamSpec *pspec,
 				gpointer user_data);
+GtkWidget	*hub_build_sections(t_hub *hub);
+
+// style.c
+void		hub_style_load(void);
 
 #endif

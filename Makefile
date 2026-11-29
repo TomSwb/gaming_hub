@@ -123,7 +123,8 @@ LIBRARY = sources/library/hub_game.c \
 SOURCES = sources/main.c \
 	sources/utils.c \
 	sources/inits.c sources/inits_2.c \
-	sources/main_build.c
+	sources/main_build.c \
+	sources/style.c
 
 FILES = ${SOURCES} \
 	${COMPUTER} ${TIMER} ${GAME} \

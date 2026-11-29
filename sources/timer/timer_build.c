@@ -20,6 +20,7 @@ GtkWidget	*hub_build_plan(t_hub *hub)
 	GtkWidget	*box_right;
 
 	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+	gtk_widget_add_css_class(box, HUB_CALM_CSS);
 	box_right = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
 	box_left = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
 	gtk_box_append(GTK_BOX(box_right),
@@ -79,7 +80,7 @@ GtkWidget	*hub_build_session(t_hub *hub)
 	gtk_box_append(GTK_BOX(box),
 		hub_image_with_label("input-gaming-symbolic", NULL));
 	gtk_box_append(GTK_BOX(box), box2);
-	gtk_box_set_homogeneous(GTK_BOX(box), TRUE);
+	gtk_widget_set_valign(box, GTK_ALIGN_CENTER);
 	return (box);
 }
 

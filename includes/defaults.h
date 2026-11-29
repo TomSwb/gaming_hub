@@ -219,9 +219,16 @@
 # define HUB_THUMB_ICON 32
 # define HUB_FLOW_MAX 20
 
-# define HUB_TILE_CSS "card"
-# define HUB_CSS_ERROR "error"
-# define HUB_HEADER_CSS "heading"
-# define HUB_DIM_CSS "dim-label"
+# define HUB_TILE_CSS "hub-tile"
+# define HUB_CSS_ERROR "hub-warning"
+# define HUB_HEADER_CSS "hub-heading"
+# define HUB_DIM_CSS "hub-dim"
+# define HUB_CSS_PATH "/ch/bitminded/GamingHub/style.css"
+# define HUB_CARD_CSS "hub-card"
+# define HUB_CALM_CSS "hub-calm"
+# define HUB_COUNT_CSS "hub-countdown"
+# define HUB_STAT_CSS "hub-stat"
+# define HUB_TAG_CSS "hub-tag"
+# define HUB_EYE_CSS "hub-eye"
 
 #endif
