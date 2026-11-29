@@ -38,7 +38,7 @@ void	hub_library_reselect(t_library *library)
 	while (library->last && i < n)
 	{
 		game = hub_game_cast(g_list_model_get_item(games, i));
-		if (hub_game_same(game, library->last))
+		if (g_strcmp0(game->key, library->last->key) == 0)
 			gtk_single_selection_set_selected(library->selection, i);
 		g_object_unref(game);
 		i++;

@@ -32,6 +32,7 @@ void	hub_library_init(t_hub *hub)
 	hub->library.views = NULL;
 	hub->library.hidden = NULL;
 	hub->library.hide = NULL;
+	hub->library.edit = NULL;
 	hub->library.picked = NULL;
 	hub->library.last = NULL;
 	hub->library.next = NULL;
@@ -52,4 +53,10 @@ void	hub_manual_init(t_hub *hub)
 	hub->library.manual.platform = NULL;
 	hub->library.manual.cover = NULL;
 	hub->library.manual.message = NULL;
+	hub->library.manual.universe = NULL;
+	hub->library.manual.series = NULL;
+	hub->library.manual.year = NULL;
+	hub->library.manual.crossover = NULL;
+	hub->library.manual.local = NULL;
+	hub->library.manual.game = NULL;
 }

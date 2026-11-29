@@ -86,25 +86,8 @@ GtkWidget	*hub_manual_build(t_hub *hub)
 void	hub_manual_open(GtkButton *self, gpointer user_data)
 {
 	t_hub		*hub;
-	GtkWidget	*window;
-	GtkWidget	*box;
 
 	hub = user_data;
-	window = gtk_window_new();
-	hub->library.manual.window = window;
-	g_object_add_weak_pointer(G_OBJECT(window),
-		(gpointer *)&hub->library.manual.window);
-	gtk_window_set_title(GTK_WINDOW(window), HUB_MANUAL_TITLE);
-	gtk_window_set_modal(GTK_WINDOW(window), TRUE);
-	gtk_window_set_transient_for(GTK_WINDOW(window),
-		GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(self))));
-	gtk_window_set_destroy_with_parent(GTK_WINDOW(window), TRUE);
-	gtk_window_set_default_size(GTK_WINDOW(window), 600, -1);
-	box = hub_manual_build(hub);
-	gtk_widget_set_margin_top(box, 12);
-	gtk_widget_set_margin_bottom(box, 12);
-	gtk_widget_set_margin_start(box, 12);
-	gtk_widget_set_margin_end(box, 12);
-	gtk_window_set_child(GTK_WINDOW(window), box);
-	gtk_window_present(GTK_WINDOW(window));
+	hub_dialog_new(self, &hub->library.manual, HUB_MANUAL_TITLE,
+		hub_manual_build(hub));
 }

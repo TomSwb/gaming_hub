@@ -51,7 +51,8 @@ void	hub_library_entry(GListStore *store, GKeyFile *file,
 	game->path = g_key_file_get_string(file, group, HUB_GAME_PATH, NULL);
 	game->command = g_key_file_get_string(file, group, HUB_GAME_COMMAND, NULL);
 	game->cover = g_key_file_get_string(file, group, HUB_GAME_COVER, NULL);
-	game->hidden = g_key_file_get_boolean(file, group, HUB_GAME_HIDDEN, NULL);
+	game->key = g_strdup(group);
+	hub_game_extras(game, file, group);
 	if (game->name == NULL)
 		g_printerr("%s: [%s] has no %s=, skipped\n",
 			HUB_LIBRARY_FILE, group, HUB_GAME_NAME);
@@ -90,4 +91,21 @@ void	hub_library_save(t_library *library)
 		g_printerr("%s: %s\n", library->file_path, error->message);
 		g_error_free(error);
 	}
+}
+
+void	hub_game_extras(t_hub_game *game, GKeyFile *file, const gchar *group)
+{
+	gchar	*title;
+
+	game->universe = g_key_file_get_string(file, group,
+			HUB_GAME_UNIVERSE, NULL);
+	game->series = g_key_file_get_string(file, group, HUB_GAME_SERIES, NULL);
+	game->year = g_key_file_get_integer(file, group, HUB_GAME_YEAR, NULL);
+	game->tags = g_key_file_get_string_list(file, group,
+			HUB_GAME_TAGS, NULL, NULL);
+	title = g_key_file_get_string(file, group, HUB_GAME_TITLE, NULL);
+	if (!title)
+		return ;
+	g_free(game->name);
+	game->name = title;
 }

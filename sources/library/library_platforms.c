@@ -25,12 +25,13 @@ gboolean	hub_platform_match(gpointer item, gpointer user_data)
 			gtk_string_object_get_string(picked)) == 0);
 }
 
-GPtrArray	*hub_platforms_names(GListModel *games)
+GPtrArray	*hub_names_list(GListModel *games, glong offset)
 {
 	GPtrArray	*names;
 	guint		n;
 	guint		i;
 	t_hub_game	*game;
+	gchar		*name;
 
 	names = g_ptr_array_new();
 	n = g_list_model_get_n_items(games);
@@ -38,9 +39,10 @@ GPtrArray	*hub_platforms_names(GListModel *games)
 	while (i < n)
 	{
 		game = hub_game_cast(g_list_model_get_item(games, i));
-		if (game->platform && !g_ptr_array_find_with_equal_func(names,
-				game->platform, g_str_equal, NULL))
-			g_ptr_array_add(names, game->platform);
+		name = G_STRUCT_MEMBER(gchar *, game, offset);
+		if (name && !g_ptr_array_find_with_equal_func(names,
+				name, g_str_equal, NULL))
+			g_ptr_array_add(names, name);
 		g_object_unref(game);
 		i++;
 	}
@@ -60,7 +62,8 @@ void	hub_platforms_list(t_library *library)
 				GTK_DROP_DOWN(library->platform)));
 	old = g_strdup(gtk_string_list_get_string(list,
 				gtk_drop_down_get_selected(GTK_DROP_DOWN(library->platform))));
-	names = hub_platforms_names(G_LIST_MODEL(library->games));
+	names = hub_names_list(G_LIST_MODEL(library->games),
+			G_STRUCT_OFFSET(t_hub_game, platform));
 	gtk_string_list_splice(list, 1,
 		g_list_model_get_n_items(G_LIST_MODEL(list)) - 1,
 		(const char *const *)names->pdata);

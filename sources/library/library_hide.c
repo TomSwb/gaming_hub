@@ -44,19 +44,10 @@ GtkWidget	*hub_build_hidden(t_library *library)
 
 void	hub_hide_set(t_library *library, t_hub_game *game, gboolean hidden)
 {
-	t_game_info	info;
-	gchar		*group;
-
-	ft_bzero(&info, sizeof(info));
-	info.source = game->source;
-	info.name = game->name;
-	info.id = game->id;
-	group = hub_library_key(&info);
 	if (hidden)
-		g_key_file_set_boolean(library->file, group, HUB_GAME_HIDDEN, TRUE);
+		g_key_file_set_boolean(library->file, game->key, HUB_GAME_HIDDEN, TRUE);
 	else
-		g_key_file_remove_key(library->file, group, HUB_GAME_HIDDEN, NULL);
-	g_free(group);
+		g_key_file_remove_key(library->file, game->key, HUB_GAME_HIDDEN, NULL);
 	game->hidden = hidden;
 	hub_library_save(library);
 	g_object_notify(G_OBJECT(game), HUB_GAME_STATE);

@@ -181,6 +181,11 @@ typedef struct s_hub_game
 	t_game_state	state;
 	gchar			*drive;
 	gboolean		hidden;
+	gchar			*key;
+	gchar			*universe;
+	gchar			*series;
+	gint			year;
+	gchar			**tags;
 }	t_hub_game;
 
 typedef struct s_game_info
@@ -216,6 +221,12 @@ typedef struct s_manual
 	GtkWidget	*platform;
 	GtkWidget	*cover;
 	GtkWidget	*message;
+	GtkWidget	*universe;
+	GtkWidget	*series;
+	GtkWidget	*year;
+	GtkWidget	*crossover;
+	GtkWidget	*local;
+	t_hub_game	*game;
 }	t_manual;
 
 typedef struct s_library
@@ -231,6 +242,7 @@ typedef struct s_library
 	GtkWidget			*views;
 	GtkWidget			*hidden;
 	GtkWidget			*hide;
+	GtkWidget			*edit;
 	t_hub_game			*picked;
 	t_hub_game			*last;
 	GtkWidget			*next;

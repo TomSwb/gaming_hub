@@ -67,6 +67,11 @@
 # define HUB_GAME_HIDDEN "hidden"
 # define HUB_NOTIFY_STATE "notify::state"
 # define HUB_NOTIFY_VIEW "notify::visible-child-name"
+# define HUB_GAME_UNIVERSE "universe"
+# define HUB_GAME_SERIES "series"
+# define HUB_GAME_YEAR "year"
+# define HUB_GAME_TAGS "tags"
+# define HUB_GAME_TITLE "title"
 
 # define HUB_STEAM_PATH "path"
 # define HUB_STEAM_ROOT "libraryfolders"
@@ -119,8 +124,22 @@
 # define HUB_HIDE_LABEL "Hide"
 # define HUB_UNHIDE_LABEL "Unhide"
 
-# define HUB_MANUAL_BUTTON "Add a game …"
+# define HUB_MANUAL_BUTTON "Add a game…"
+# define HUB_EDIT_BUTTON "Edit game…"
+# define HUB_EDIT_TITLE "Edit game"
+# define HUB_EDIT_SAVE "Save"
+# define HUB_HINT_UNIVERSE "Mario, Sonic… (empty: Standalone)"
+# define HUB_HINT_SERIES "Super Mario Galaxy…"
+# define HUB_HINT_YEAR "Release year, e.g. 2007"
+# define HUB_TAG_CROSSOVER "Crossover"
+# define HUB_TAG_LOCAL "Local multiplayer"
+# define HUB_EDIT_PICK "Pick…"
+# define HUB_YEAR_LOWEST 1970
+# define HUB_YEAR_HIGHEST 2100
+# define HUB_EDIT_BAD_YEAR "Year: a number from 1970 to 2100, or empty."
 # define HUB_MANUAL_TITLE "Game not showing? Add it manually"
+# define HUB_DIALOG_WIDTH 600
+# define HUB_DIALOG_MARGIN 12
 # define HUB_HINT_NAME "Jak II"
 # define HUB_HINT_COMMAND "Full path and arguments (no ~, no gamemoderun)"
 # define HUB_HINT_PLATFORM "PS2, PC, …"

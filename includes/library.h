@@ -35,7 +35,6 @@ void		hub_game_set_property(GObject *object, guint prop_id,
 void		hub_game_get_property(GObject *object, guint prop_id,
 				GValue *value, GParamSpec *pspec);
 t_hub_game	*hub_game_cast(gpointer object);
-gboolean	hub_game_same(const t_hub_game *game, const t_hub_game *other);
 
 // library_store.c
 void		hub_library_rescan(t_hub *hub);
@@ -125,6 +124,8 @@ void		hub_library_entry(GListStore *store, GKeyFile *file,
 				const gchar *group);
 void		hub_library_fill(t_library *library);
 void		hub_library_save(t_library *library);
+void		hub_game_extras(t_hub_game *game, GKeyFile *file,
+				const gchar *group);
 
 // library_entry.c
 gchar		*hub_library_key(const t_game_info *info);
@@ -216,7 +217,7 @@ void		hub_choice_pick(GKeyFile *file, const gchar *key, GtkWidget *choice,
 
 // library_platforms.c
 gboolean	hub_platform_match(gpointer item, gpointer user_data);
-GPtrArray	*hub_platforms_names(GListModel *games);
+GPtrArray	*hub_names_list(GListModel *games, glong offset);
 void		hub_platforms_list(t_library *library);
 
 // library_reset.c
@@ -229,5 +230,29 @@ GtkWidget	*hub_build_hidden(t_library *library);
 void		hub_hide_set(t_library *library, t_hub_game *game, gboolean hidden);
 void		hub_hide_clicked(t_library *library);
 void		hub_hide_update(t_library *library);
+
+// edit_dialog.c
+GtkWidget	*hub_build_game_buttons(t_hub *hub);
+void		hub_edit_update(t_library *library);
+GtkWidget	*hub_dialog_new(GtkButton *self, t_manual *manual,
+				const gchar *title, GtkWidget *box);
+void		hub_edit_open(GtkButton *self, gpointer user_data);
+GtkWidget	*hub_edit_build(t_hub *hub);
+
+// edit_fields.c
+void		hub_edit_tags(GtkWidget *grid, t_manual *manual, gint row);
+GtkWidget	*hub_edit_buttons(t_hub *hub);
+gboolean	hub_game_has_tag(const t_hub_game *game, const gchar *tag);
+void		hub_edit_fill(t_manual *manual);
+
+// edit_choices.c
+void		hub_edit_pick(t_hub *hub, GtkWidget *grid, glong offset, gint row);
+void		hub_edit_picked(GObject *self, GParamSpec *pspec,
+				gpointer user_data);
+
+// edit_save.c
+gboolean	hub_edit_year(GtkWidget *entry, gint *year);
+void		hub_edit_write(GKeyFile *file, t_manual *manual, gint year);
+void		hub_edit_save(GtkButton *self, gpointer user_data);
 
 #endif

@@ -108,7 +108,11 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/library_choices.c \
 	sources/library/library_platforms.c \
 	sources/library/library_reset.c \
-	sources/library/library_hide.c
+	sources/library/library_hide.c \
+	sources/library/edit_dialog.c \
+	sources/library/edit_fields.c \
+	sources/library/edit_choices.c \
+	sources/library/edit_save.c
 
 SOURCES = sources/main.c \
 	sources/utils.c \

@@ -56,6 +56,11 @@ void	hub_game_init(GTypeInstance *instance, gpointer klass)
 	game->state = GAME_READY;
 	game->drive = NULL;
 	game->hidden = FALSE;
+	game->key = NULL;
+	game->universe = NULL;
+	game->series = NULL;
+	game->year = 0;
+	game->tags = NULL;
 }
 
 void	hub_game_finalize(GObject *object)
@@ -71,6 +76,10 @@ void	hub_game_finalize(GObject *object)
 	g_free(game->command);
 	g_free(game->cover);
 	g_free(game->drive);
+	g_free(game->key);
+	g_free(game->universe);
+	g_free(game->series);
+	g_strfreev(game->tags);
 	parent = g_type_class_peek_parent(G_OBJECT_GET_CLASS(object));
 	parent->finalize(object);
 }
