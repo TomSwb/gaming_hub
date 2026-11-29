@@ -20,7 +20,7 @@ The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in 
 | 13 | Search, filters, A–Z sort (filters remembered + Reset added 29 Nov) | 1.5–2.5 h → 2–3 h (done 29 Nov, ~1.8 h) |
 | 14 | Hide + Show hidden | 1–2 h (done 29 Nov, ~0.8 h) |
 | 15 | Add manually (done right after step 17, decided 28 Nov 22:41; the numbers stay) | 2 h (done 28 Nov, ~1.3 h) |
-| 16 | Grouping, Edit game dialog, group-by | 4–7 h |
+| 16 | Grouping, Edit game dialog, group-by: split on 29 Nov into **16a** (data + Edit game dialog) and **16b** (grouping, section headers, Group by, new filters) | 4–7 h (16a done 29 Nov, ~2.3 h for 2–3 h; 16b 2–4 h) |
 | 17 | Covers (done right after step 12, decided 28 Nov; the numbers stay) | 2–3 h (done 28 Nov, ~1.6 h) |
 | 18 | Wrap-up: fps check (`glmark2`), norm, CPU / RAM | ~0.5 h |
 
@@ -1002,3 +1002,105 @@ hidden=false
 **Review:** no bugs. Every new connect is swapped (`clicked`, `toggled`, `notify::selected-item`); every pointer borrowed except `group` (freed in `hub_hide_set`). Noted: `hub_hide_set` rebuilds the section name from source + id (or the name when there's no id), the same rule the scanners use. Only manual games are keyed by name, and they're always Ready, so they can't be hidden: step 16's renaming in the Edit game dialog doesn't affect hiding.
 
 Code `gaming_hub` `89d9802`, `1f9031a`.
+
+## Step 16a: the Edit game dialog (29 Nov, ~2.3 h)
+
+Step 16 was split in two on 29 Nov: **16a** gives every game a universe, series, year and tags and an **Edit game** dialog to fill them; **16b** groups the library by them (section headers, Group by, the new filters). In 16a, **"Edit game…"** next to "Add a game…" opens a modal dialog on the selected game: **Name** (a fixed name for any game), **Universe** and **Series** (each with a "Pick…" list of the names already used), **Year** and two tag boxes (**Crossover**, **Local multiplayer**). For a **manual** game it also edits **Command**, **Platform** and **Cover** (with "Choose…") and has **Remove**, which asks for a second click. Save writes into the game's own `library.ini` section and rescans; both dialogs now press Add / Save on Enter and show their messages in red.
+
+| # | Piece | State |
+| --- | --- | --- |
+| 1 | Decisions (12 questions) | done 29 Nov, 11:32–11:45 |
+| 2 | The section name kept on the game (`key`); `hub_hide_set` and the reselect use it, `hub_game_same` deleted | done |
+| 3 | The new keys read (`universe`, `series`, `year`, `tags`, `title`) | done |
+| 4 | "Edit game…" beside "Add a game…", greyed out with nothing selected | done |
+| 5 | One window helper for both dialogs (`hub_dialog_new`), the Edit window and its rows, filled from the game | done |
+| 6 | "Pick…" lists of the universes and series already used | done |
+| 7 | Save: universe, series, year, then the name (`title=` / `name=`) and the tags | done (a fill bug fixed: below) |
+| 8 | Manual games: Command, Platform, Cover, checked like Add | done |
+| 9 | Remove (manual only), second click to confirm | done |
+| 10 | Enter presses Add / Save, messages in red | done |
+| 11 | Checks, review | done |
+
+### Decisions (29 Nov, 11:32–11:45)
+
+| # | Question | Decided | Rejected |
+| --- | --- | --- | --- |
+| 1 | Split | **A.** 16a (data + Edit dialog), then 16b (grouping + headers + Group by + filters) | B. one long step |
+| 2 | How the values reach the game | **A.** plain fields (`universe`, `series` owned strings, `year` a `gint`, 0 = none, `tags` an owned `gchar **`), read in `hub_library_entry`; 16b sorts with a `GtkCustomSorter` reading the fields, so the full `hub_game_props.c` stays as it is. (`title` became no field at all: it replaces `name` when the game is built, see 4) | B. new properties (`hub_game_install_props` past 25 lines) |
+| 3 | The game's section name | **A.** kept on the game: `key`, a copy of the section name, so a renamed game stays the same game | B. rebuilt from source + id / name (wrong after a rename) |
+| 4 | Fixing a name | **A.** Steam / emulator games: `title=`, read before `name=` and never touched by a scan (a rescan rewrites `name=`); empty or the scanned name again → removed. Manual games: `name=` itself; the section name never changes | B. `name=` for all, scanners told to skip it |
+| 5 | Year and tags | **A.** `year=` a number (`g_key_file_set_integer`, empty → removed, digits only, 1970–2100); `tags=` a list (`g_key_file_set_string_list`) set by two check boxes | B. tags typed as free text |
+| 6 | Where Edit opens | **A.** "Edit game…" beside "Add a game…" in the top row's centre (one helper box), on the selected game | B. the full second row, C. a right-click menu |
+| 7 | The dialog | **A.** a plain modal `GtkWindow`, new at each click, sharing `t_manual` with Add (both modal: never open together), so the entry helper, Cancel, the text reader and the cover picker work unchanged; own build and save functions | B. one dialog for both with a mode flag |
+| 8 | Existing universes / series | **A.** the entry + a `GtkDropDown` beside it ("Pick…" first); picking fills the entry, typing a new name still works. `GtkEntryCompletion` and `GtkComboBoxText` are deprecated since 4.10 | B. drop-down only, C. entry only |
+| 9 | Save | **A.** keys written into `library.file` (`hub_library_set` removes a key for `NULL`), `hub_library_rescan`, dialog closed | B. the game object edited without a rescan |
+| 10 | Manual-only fields | **A.** Command, Platform, Cover rows only for manual games, checked with `hub_manual_problem` | B. shown greyed out for every game |
+| 11 | Remove | **A.** manual only, `destructive-action`, the first click relabels it "Click again to remove", the second removes the section (`g_key_file_remove_group`), rescans, closes; GTK selects a nearby game | B. a `GtkAlertDialog`, C. no confirmation |
+| 12 | Enter + red message (noted at step 15) | **A.** both dialogs: `gtk_window_set_default_widget` + `gtk_entry_set_activates_default`, the theme's `error` class on the message | B. the styling step |
+
+Found while deciding: **`GtkGridView` has no section headers** (no header factory, also in GTK 4.24's docs): only the list view will show them in 16b (`gtk_list_view_set_header_factory` + `gtk_sort_list_model_set_section_sorter`, GTK 4.12+).
+
+### The chain
+
+```
+library.ini  [emulator:SB4P01]  … universe=Mario  series=Super Mario Galaxy  year=2010
+                                  tags=Crossover;  title=…     (never written by a scan)
+   └─ hub_library_entry → game->key (copy of the section name) → hub_game_extras:
+        universe, series, year (0 = none), tags (NULL = none); title → replaces name
+
+top row centre: hub_build_game_buttons  [Add a game…] [Edit game…]
+  selection "notify::selected-item" ─ swapped → hub_edit_update (Edit on / greyed out)
+"Edit game…" → hub_edit_open(button, hub)
+  selected game (borrowed) → hub_manual_init (t_manual reset) → manual.game
+  → hub_dialog_new(button, manual, title, hub_edit_build(hub))   shared with Add since 16a
+       hub_edit_build: Name, Universe + hub_edit_pick, Series + hub_edit_pick, Year,
+                       hub_edit_tags, [manual: hub_edit_manual], message, hub_edit_buttons,
+                       hub_edit_fill
+  window "destroy" ─ swapped → g_object_unref(game)   (the window holds one reference)
+Pick… "notify::selected" → hub_edit_picked(drop-down, pspec, entry): text copied, back to "Pick…"
+Save (or Enter) → hub_edit_save
+  hub_edit_check: year (hub_edit_year) ; manual: hub_manual_read → hub_manual_problem
+  → hub_edit_write: universe, series, year, hub_edit_tags_save, hub_edit_name,
+                    [manual: hub_edit_manual_save]
+  → hub_library_rescan (fill, states, save, same key selected) → window destroyed
+Remove (manual) → hub_edit_remove: 1st click relabel ; 2nd: g_key_file_remove_group → rescan → destroy
+```
+
+### Pieces
+
+| Piece | What | Where |
+| --- | --- | --- |
+| `t_hub_game.key`, `.universe`, `.series`, `.year`, `.tags` | owned (`tags` freed with `g_strfreev`), `NULL` / 0 in `hub_game_init`, freed in `hub_game_finalize` | `structs.h`, `hub_game.c` |
+| `hub_library_entry` | `key` = `g_strdup(group)` (the group belongs to the fill's strv), then `hub_game_extras` (20 lines) | `library_file.c` |
+| `hub_game_extras` | the four keys read (`g_key_file_get_integer`: missing → 0; `g_key_file_get_string_list`: missing → `NULL`); a `title=` frees the scanned name and takes its place | `library_file.c` (full at 5) |
+| `hub_hide_set` | writes into `game->key`: no `t_game_info`, no rebuilt key, nothing freed | `library_hide.c` |
+| `hub_game_same` | deleted; `hub_library_reselect` compares `key`s with `g_strcmp0` (the source is part of the key) | `hub_game_props.c` (now 4), `library_store.c` |
+| `hub_names_list` | was `hub_platforms_names`: every value of **one field** once, A–Z, the field given as `G_STRUCT_OFFSET(t_hub_game, …)` and read with `G_STRUCT_MEMBER(gchar *, game, offset)`; used for Platform and both Pick… lists | `library_platforms.c` |
+| `hub_build_game_buttons`, `hub_edit_update` | the centre box (Add, Edit; built after the chain because it needs the selection), Edit greyed out when nothing is selected; `t_library.edit` borrowed | `edit_dialog.c` |
+| `hub_dialog_new` | the shared window: title, modal, transient, destroyed with its parent, `HUB_DIALOG_WIDTH`, `HUB_DIALOG_MARGIN` margins, the weak pointer, the default widget (`t_manual.confirm`), the `error` class on the message, presented; `hub_manual_open` is now 4 lines | `edit_dialog.c` |
+| `hub_edit_open`, `hub_edit_build` | the Edit handler (selected game, struct reset, one reference held by the window through `destroy` → `g_object_unref`); the rows (`hub_edit_build` at 25 lines) | `edit_dialog.c` (full at 5) |
+| `hub_edit_tags`, `hub_edit_buttons`, `hub_game_has_tag`, `hub_edit_fill` | the Tags row; Remove (manual) / Cancel / Save; is a tag in the game's list (`g_strv_contains`, guarded against `NULL`; reused by 16b's tag filter); the fields filled from the game | `edit_fields.c` |
+| `hub_edit_pick`, `hub_edit_picked` | the Pick… drop-down in column 2 of a row (`hub_names_list` + "Pick…" inserted first with `g_ptr_array_insert`; the row's entry found with `gtk_grid_get_child_at`); its handler copies the name and goes back to "Pick…" | `edit_choices.c` |
+| `hub_edit_year`, `hub_edit_write`, `hub_edit_save`, `hub_edit_name`, `hub_edit_tags_save` | the year (`g_ascii_string_to_unsigned`, 1970–2100, empty = none); the keys written; the Save handler; the name rule (manual → `name=`, else `title=` unless empty or equal to the scanned `name=`, with `g_clear_pointer`); the tags list (a 2-element array on the stack) | `edit_save.c` (full at 5) |
+| `hub_edit_manual`, `hub_edit_check`, `hub_edit_manual_save`, `hub_edit_remove_button`, `hub_edit_remove` | the three manual rows with "Choose…", filled; year + Add's checks; command / platform / cover written; the red Remove button; its handler (the label is the state) | `edit_manual.c` (full at 5) |
+| `t_manual` | `universe`, `series`, `year`, `crossover`, `local`, `game`, `confirm`: all borrowed (`game` is kept alive by the window's reference), `NULL` in `hub_manual_init` | `structs.h`, `inits_2.c` |
+| `hub_manual_entry` | `gtk_entry_set_activates_default` on every field of both dialogs | `manual_dialog.c` |
+| Texts | `HUB_MANUAL_BUTTON` without the space before "…", `HUB_EDIT_…`, `HUB_HINT_UNIVERSE` / `_SERIES` / `_YEAR`, `HUB_TAG_…`, `HUB_YEAR_LOWEST` / `_HIGHEST`, `HUB_DIALOG_…`, `HUB_CSS_ERROR`, `HUB_GAME_UNIVERSE` / `_SERIES` / `_YEAR` / `_TAGS` / `_TITLE` | `defaults.h` |
+
+Five new files (`edit_dialog.c` 5 functions, `edit_fields.c` 4, `edit_choices.c` 2, `edit_save.c` 5, `edit_manual.c` 5) in the Makefile.
+
+```ini
+[emulator:SB4P01]
+source=1
+name=Super Mario Galaxy 2
+…
+universe=Mario
+```
+
+**Tests:** a title by hand (`title=Portal Test`: shown, searchable, kept by a rescan); the dialog filled from hand-written keys (Portal: universe, series, 2007, Crossover); Edit greyed out on an empty search; Add unchanged after the window helper; Pick… lists Mario, Sonic and Super Mario Galaxy, a pick fills the entry; Save on Super Mario Galaxy 2 (keys written, game still selected, Mario offered next time; `abc` and `3000` refused with the dialog kept; empty series / year remove their keys; kept by Refresh); a name for Portal (`title=`, removed again by typing "Portal"); tags (one, both, none); Jak 3 renamed (section `[manual:Jak%203]` unchanged, still starts); manual checks (empty name, empty command, `~/gk`, a missing cover, a bad year) with the dialog kept, Choose…, a new platform appearing in the drop-down; Edit after Add (no `CRITICAL`); Remove on a throwaway manual game (first click only relabels, Cancel resets, second click removes; back to 77 sections; its platform gone); Enter in both dialogs, the messages red. **0.0 % CPU at rest, ~133 MiB** (136 480 KiB RES); `make norm` clean.
+
+**Review:** no bugs in the final code. Every connect fits its handler (plain for handlers taking the widget first: Edit, Save, Cancel, Remove, Choose…, the Pick… notify; swapped: the selection's notify, `destroy` → `g_object_unref`). Noted: Save rewrites `tags=` from the two boxes, so a tag typed into the file by hand is lost at the next Save; `hub_edit_build` is at 25 lines.
+
+**Bugs on the way:** in `hub_edit_fill` the universe and series lines were merged (`if (game->universe)` filling the series entry): the universe never showed, a universe without a series gave a `CRITICAL` (`gtk_editable_set_text` with `NULL`), and the next Save would have erased a series shown nowhere. Fixed the same minute.
+
+Code `gaming_hub` `be6d74d`, `fcc0f3c`.

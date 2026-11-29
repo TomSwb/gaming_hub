@@ -46,6 +46,10 @@ It is also a learning project: event-driven programming in C with GTK4, GLib/GOb
 
 <img src="assets/historic/library_done/hidden_button_in.png" alt="Grid view with the second row ending in Reset filters, a greyed-out Hide button and an unticked Show hidden check box; Sonic Adventure 2, Sonic and All-Stars Racing Transformed, Sonic Heroes and Sonic Rumble Party (selected) with their covers" width="500">
 
+**Milestone 7, step 16a (29 Nov):** the Edit game dialog. "Edit game…" next to "Add a game…" opens the selected game: a fixed name, its universe and series (with a Pick… list of the names already used, so spelling stays the same), the release year and two tags (Crossover, Local multiplayer), saved in the library file. Manual games also get their command, platform and cover, and a Remove button that asks for a second click. Enter saves, and problems show in red. Step 16b groups the library by these.
+
+<img src="assets/branding/icons/edit_game.png" alt="The Edit game dialog for Jak and Daxter - The Precursor Legacy: Name filled, Universe and Series empty with their grey hints and a Pick… drop-down each, Year empty, Tags with Crossover and Local multiplayer check boxes, then Command, Platform OpenGOAL and Cover with Choose…; Remove in red, Cancel and Save in blue" width="400">
+
 #### Brief overview:
 
 The window is snapped to one half of the laptop screen (Super+Left/Right), next to the YouTube Music app on the other half.
@@ -188,7 +192,7 @@ Dropped 20 Nov 2026: the old milestone 7 (session log, game notes, stop ritual, 
 | [`docs/power.md`](docs/power.md) | Milestone 6, steps 1–4: tuned-ppd and UPower by hand, the `GDBusProxy`, profile buttons and `Properties.Set`, battery alerts |
 | [`docs/bluez.md`](docs/bluez.md) | Milestone 6, step 5: the headset line, BlueZ's object manager, the default output's Bluetooth address from libpulse |
 | [`docs/sound.md`](docs/sound.md) | Milestone 6, steps 6–7: sliders on the default output and input, output buttons, the mic following, rebuilding when devices come and go |
-| [`docs/library.md`](docs/library.md) | Milestone 7: the steps, and what I found by hand (Steam's library files, my dumps' names and disc headers, where the covers are, emulator flags); step 8, launching games and the session loop; step 9, the hub's library file; step 10, the three states and live drives; step 12, the grid and the list / grid switch; step 17, covers; step 15, adding a game by hand; step 13, search, filters and A–Z; step 14, Hide + Show hidden |
+| [`docs/library.md`](docs/library.md) | Milestone 7: the steps, and what I found by hand (Steam's library files, my dumps' names and disc headers, where the covers are, emulator flags); step 8, launching games and the session loop; step 9, the hub's library file; step 10, the three states and live drives; step 12, the grid and the list / grid switch; step 17, covers; step 15, adding a game by hand; step 13, search, filters and A–Z; step 14, Hide + Show hidden; step 16a, the Edit game dialog |
 
 ## Resources
 
