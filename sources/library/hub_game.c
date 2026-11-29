@@ -82,6 +82,9 @@ void	hub_game_finalize(GObject *object)
 	g_free(game->key);
 	g_free(game->universe);
 	g_free(game->series);
+	g_free(game->group);
+	g_free(game->section);
+	g_free(game->order);
 	g_strfreev(game->tags);
 	parent = g_type_class_peek_parent(G_OBJECT_GET_CLASS(object));
 	parent->finalize(object);
