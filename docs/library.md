@@ -18,7 +18,7 @@ The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in 
 | 11 | ~~Silent session log + play history~~ | moved to v2 on 28 Nov (with the "recently played" sort) |
 | 12 | Grid + toggle | 2 h (done 28 Nov, ~2.3 h, with keeping the selection after a rescan, added that day; + ~0.15 h fixing an older freeze) |
 | 13 | Search, filters, A–Z sort (filters remembered + Reset added 29 Nov) | 1.5–2.5 h → 2–3 h (done 29 Nov, ~1.8 h) |
-| 14 | Hide + Show hidden | 1–2 h |
+| 14 | Hide + Show hidden | 1–2 h (done 29 Nov, ~0.8 h) |
 | 15 | Add manually (done right after step 17, decided 28 Nov 22:41; the numbers stay) | 2 h (done 28 Nov, ~1.3 h) |
 | 16 | Grouping, Edit game dialog, group-by | 4–7 h |
 | 17 | Covers (done right after step 12, decided 28 Nov; the numbers stay) | 2–3 h (done 28 Nov, ~1.6 h) |
@@ -913,3 +913,92 @@ state=Ready
 **Bugs on the way:** the search box connected with `g_signal_connect` instead of `_swapped` (the handler got the entry as its `t_library *`: a crash on the first search; the drop-down, connected swapped, worked), a leftover `gtk_box_append(row, hub->library.platform)` before the platform drop-down existed (a `CRITICAL` at each start), the enum-order comments placed under the wrong define.
 
 Code `gaming_hub` `021e69a`, `6893ef2`, `d5fdc6b`, `2afa477`.
+
+## Step 14: Hide + Show hidden (29 Nov, ~0.8 h)
+
+Games I don't want to see can be hidden without losing their entry. **Hide** (in the second row, after Reset filters) acts on the selected game and only works on a **Not installed** one; **Show hidden** brings hidden games back into the list, dimmed with "Hidden" on their state line, and the same button then reads **Unhide**. Hiding writes `hidden=true` into the game's section of `library.ini` instead of deleting it (Steam would bring it back after a reinstall, and a rescan never touches the key); a hidden game found **Ready** again unhides itself. Show hidden is remembered in `settings.ini` and cleared by Reset filters. Screenshot: `assets/historic/library_done/hidden_button_in.png`.
+
+| # | Piece | State |
+| --- | --- | --- |
+| 1 | Decisions (10 questions) | done 29 Nov, 10:21–10:30 |
+| 2 | The flag: `hidden` on the game, read from `library.ini` | done |
+| 3 | Room in `t_library` (`hub_manual_init` split out), the hidden filter, the Show hidden check button | done |
+| 4 | "Hidden" on the state line | done |
+| 5 | Show hidden saved and loaded, cleared by Reset | done |
+| 6 | `hub_hide_set`, the Hide button and its handler | done |
+| 7 | The button follows the selection (Hide / Unhide, on / greyed out) | done |
+| 8 | Automatic unhide when a hidden game is Ready again | done |
+| 9 | Clean-up, checks, review | done |
+
+### Decisions (29 Nov, 10:21–10:30)
+
+| # | Question | Decided | Rejected |
+| --- | --- | --- | --- |
+| 1 | Where Hide lives | **A.** one button in the second row, after Reset, acting on the selected game, greyed out unless it's Not installed (mouse and keyboard) | B. a right-click menu on rows and tiles (`GtkPopoverMenu`, a gesture in both factories, an action): a step of its own; C. the Delete key (invisible, and reads as removing: step 16's Remove is the real one) |
+| 2 | Unhide | **A.** the same button reads "Unhide" for a hidden game, whatever its state | B. a separate button |
+| 3 | The flag in the file | **A.** `hidden=true` only while hidden, the key removed when unhidden; `hub_library_remember` never writes it, so rescans keep it | B. `hidden=false` on every game |
+| 4 | Field or property | **A.** a `gboolean` field only; after a hide / unhide the rows are redrawn with `g_object_notify(game, "state")` (the state line is what changes), so the full `hub_game_props.c` stays as it is | B. a read-only `hidden` property with its own notify (two more connects, `hub_game_install_props` at 25 lines) |
+| 5 | Filter and toggle | **A.** a custom filter in the every filter, a `GtkCheckButton` "Show hidden" at the end of the row | B. a `GtkToggleButton` (two lookalike buttons next to each other) |
+| 6 | Remembered, Reset | **A.** `hidden=true/false` in `[library]`, Reset unticks it | B. not saved / not reset |
+| 7 | Look when shown | **A.** dimmed (never Ready), "Hidden" on the state line | B. "Hidden · Not installed" |
+| 8 | Automatic unhide | **A.** in `hub_library_check`, after each game's check: hidden + Ready → unhidden and saved at once (every rescan and drive change); an unplugged drive keeps it hidden | B. only at rescan |
+| 9 | Platform list | **A.** counts every game, hidden ones too (as before) | B. skip hidden games (rebuilt at each hide, unhide and toggle) |
+| 10 | Selection after Hide | **A.** GTK picks a nearby game (step 13's 6A), scrolled into view **with focus** (the button may turn grey under the pointer) | B. without focus |
+
+### The chain
+
+```
+library.ini  [steam:400]  … hidden=true          (only while hidden; remember never writes it)
+   └─ hub_library_entry → game->hidden (g_key_file_get_boolean, missing → FALSE)
+
+second row: … Reset filters │ [Hide/Unhide] [☐ Show hidden]     (hub_build_hidden, one box)
+  Show hidden "toggled"         ─ swapped → hub_filters_apply   (re-filter, save settings, scroll)
+  hidden filter (in the every filter): not hidden, or Show hidden ticked
+  Hide "clicked"                ─ swapped → hub_hide_clicked
+       selected game, NULL / visible-and-not-Not-installed → nothing
+       → hub_hide_set(library, game, !hidden) → hub_view_focus(FOCUS)
+  selection "notify::selected-item" ─ swapped → hub_hide_update  (label, sensitive)
+
+hub_hide_set: section name (hub_library_key) → key set / removed → field → library.ini saved
+              → g_object_notify("state") (rows redraw) → gtk_filter_changed → hub_hide_update
+hub_library_check: per game, after hub_game_check: hidden && Ready → hub_hide_set(FALSE);
+                   after the loop: gtk_filter_changed, hub_hide_update
+```
+
+### Pieces
+
+| Piece | What | Where |
+| --- | --- | --- |
+| `t_hub_game.hidden` | `gboolean`, `FALSE` in `hub_game_init`, read in `hub_library_entry` with `g_key_file_get_boolean` (missing or unreadable → `FALSE`) | `structs.h`, `hub_game.c`, `library_file.c` |
+| `t_library.hidden`, `.hide` | the check button and the button, borrowed (the row owns them); `NULL` in `hub_library_init`, whose six `manual.` lines moved to the new `hub_manual_init` (called at its end) | `structs.h`, `inits_2.c` |
+| `hub_hidden_match` | the custom filter: a visible game passes; a hidden one only while Show hidden is ticked | `library_hide.c` |
+| `hub_build_hidden` | a box: the Hide button (`clicked` swapped), the selection's `notify::selected-item` connected swapped, the button set once, then the check button with its filter appended and `toggled` swapped to `hub_filters_apply`. One box so `hub_build_library_tools` grows by one line (25) | `library_hide.c` |
+| `hub_hide_set` | the one place that hides or unhides: a zeroed `t_game_info` with source, name, id → `hub_library_key` → `g_key_file_set_boolean` / `g_key_file_remove_key` → field → `hub_library_save` → `g_object_notify(…, "state")` → `gtk_filter_changed` → `hub_hide_update`. No scrolling: a drive plugged in mustn't move the focus | `library_hide.c` |
+| `hub_hide_clicked` | the button's handler: the selected game (borrowed), refused when nothing is selected or the game is visible and not Not installed, flipped, then scrolled to with focus | `library_hide.c` |
+| `hub_hide_update` | "Unhide" for a hidden game, else "Hide"; on only for a hidden or Not installed game. Called on the selection's notify, after `hub_hide_set` and after each state round (the selected game's state can change without a selection change) | `library_hide.c` (full at 5) |
+| `hub_item_state` | after the dimming: hidden → "Hidden" (`HUB_HIDDEN`), return | `library_rows.c` |
+| Settings | `hidden=` as a boolean in `hub_settings_put`, read in `hub_filters_load` (missing → unticked), unticked in `hub_filters_reset` | `library_view.c`, `library_tools.c`, `library_reset.c` |
+| `hub_library_check` | the automatic unhide in the loop, `hub_hide_update` after it | `library_state.c` |
+| Texts and keys | `HUB_GAME_HIDDEN`, `HUB_HIDDEN_LABEL`, `HUB_HIDE_LABEL`, `HUB_UNHIDE_LABEL`, `HUB_HIDDEN`, `HUB_HIDDEN_KEY` | `defaults.h` |
+
+One new file (`library_hide.c`, 5 functions) in the Makefile.
+
+```ini
+# library.ini
+[emulator:SLES-99999]
+source=1
+name=Hide Test
+…
+hidden=true
+
+# settings.ini
+[library]
+…
+hidden=false
+```
+
+**Tests:** `hidden=true` added by hand → the game gone, back with Show hidden, still hidden after Refresh; "Hidden" dimmed in the list and the grid; Show hidden saved, restored after a restart, cleared by Reset; with no Not installed game on the laptop, a fake PS2 dump (`Hide Test (Europe) [SLES-99999].iso`: created, Refresh → Ready, deleted, Refresh → Not installed): Hide → gone, a nearby game selected with focus, `hidden=true` in the file; Show hidden + Unhide → back, key removed; a Ready game → the button greyed out and the handler refuses; an empty list → greyed out; the file created again + Refresh → Ready, unhidden by itself, key gone; then the fake game's section removed (backup first, 77 sections); closing the window: no warnings; `make norm` clean; **0.0 % CPU at rest, ~133 MiB** (136 384 KiB RES).
+
+**Review:** no bugs. Every new connect is swapped (`clicked`, `toggled`, `notify::selected-item`); every pointer borrowed except `group` (freed in `hub_hide_set`). Noted: `hub_hide_set` rebuilds the section name from source + id (or the name when there's no id), the same rule the scanners use. Only manual games are keyed by name, and they're always Ready, so they can't be hidden: step 16's renaming in the Edit game dialog doesn't affect hiding.
+
+Code `gaming_hub` `89d9802`, `1f9031a`.
