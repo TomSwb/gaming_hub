@@ -235,6 +235,9 @@
 # define HUB_ROLL_NECK_ICON "hub-neck"
 # define HUB_DRINK_WATER_ICON "hub-water"
 # define HUB_ICON_EYE "hub-eye"
+# define HUB_TIMER_ICON "hub-time"
 # define HUB_EYE_SIZE 32
+# define HUB_VIEWS_CSS "hub-views"
+# define HUB_LIST_WIDTH 700
 
 #endif

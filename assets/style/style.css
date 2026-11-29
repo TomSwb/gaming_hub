@@ -131,11 +131,41 @@ check:checked {
 	font-weight: bold;
 }
 
-.hub-title {
+.hub-tile {
 	background: var(--navy);
 	border-radius: 8px;
 }
 
+gridview > child:selected .hub-tile {
+	background: var(--ink);
+}
+
 .hub-eye {
 	color: color-mix(in srgb, var(--green) 70%, var(--ink));
+}
+
+.hub-warning {
+	color: var(--orchid);
+	font-weight: bold;
+}
+
+.hub-views {
+	margin: 0 1em;
+}
+
+scrollbar, scrollbar trough {
+	background: none;
+	border: none;
+}
+
+scrollbar slider {
+	background: color-mix(in srgb, var(--sky) 30%, var(--ink));
+	min-width: 4px;
+	min-height: 4px;
+	border: none;
+}
+
+
+scrollbar slider:hover {
+	background: color-mix(in srgb, var(--sky) 55%, var(--ink));
 }

@@ -39,6 +39,7 @@ void	hub_tile_setup(GtkSignalListItemFactory *self, GObject *object,
 {
 	GtkWidget	*tile;
 	GtkWidget	*name;
+	GtkWidget	*tag;
 
 	(void)self;
 	(void)user_data;
@@ -53,7 +54,9 @@ void	hub_tile_setup(GtkSignalListItemFactory *self, GObject *object,
 	gtk_label_set_max_width_chars(GTK_LABEL(name), HUB_TILE_CHARS);
 	gtk_label_set_justify(GTK_LABEL(name), GTK_JUSTIFY_CENTER);
 	gtk_box_append(GTK_BOX(tile), name);
-	gtk_box_append(GTK_BOX(tile), gtk_label_new(NULL));
+	tag = gtk_label_new(NULL);
+	gtk_widget_add_css_class(tag, HUB_TAG_CSS);
+	gtk_box_append(GTK_BOX(tile), tag);
 	gtk_box_append(GTK_BOX(tile), gtk_label_new(NULL));
 	gtk_list_item_set_child(GTK_LIST_ITEM(object), tile);
 }

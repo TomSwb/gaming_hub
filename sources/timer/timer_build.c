@@ -24,7 +24,7 @@ GtkWidget	*hub_build_plan(t_hub *hub)
 	box_right = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
 	box_left = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
 	gtk_box_append(GTK_BOX(box_right),
-		hub_image_with_label("alarm-symbolic", NULL));
+		hub_image_with_label(HUB_TIMER_ICON, NULL));
 	gtk_box_append(GTK_BOX(box_right), hub->timer.start);
 	gtk_widget_set_halign(box_right, GTK_ALIGN_CENTER);
 	gtk_widget_set_valign(box_right, GTK_ALIGN_CENTER);
@@ -77,7 +77,7 @@ GtkWidget	*hub_build_session(t_hub *hub)
 	gtk_box_append(GTK_BOX(box), hub->timer.countdown);
 	gtk_box_append(GTK_BOX(box), hub_build_eye(hub));
 	gtk_box_append(GTK_BOX(box),
-		hub_image_with_label("input-gaming-symbolic", NULL));
+		hub_image_with_label(HUB_ICON_GAME, NULL));
 	gtk_box_append(GTK_BOX(box), box2);
 	gtk_widget_set_valign(box, GTK_ALIGN_CENTER);
 	return (box);

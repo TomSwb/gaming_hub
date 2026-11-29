@@ -28,6 +28,7 @@ GtkWidget	*hub_build_library(t_hub *hub)
 	hub_library_chain(&hub->library);
 	stack = gtk_stack_new();
 	hub->library.views = stack;
+	gtk_widget_add_css_class(stack, HUB_VIEWS_CSS);
 	gtk_stack_add_titled(GTK_STACK(stack), hub_build_list(hub),
 		HUB_VIEW_LIST, "List");
 	gtk_stack_add_titled(GTK_STACK(stack), hub_build_grid(hub),
@@ -54,8 +55,7 @@ GtkWidget	*hub_build_list(t_hub *hub)
 			factory);
 	hub->library.list = view;
 	header = gtk_signal_list_item_factory_new();
-	g_signal_connect(header, "setup",
-		G_CALLBACK(hub_header_setup), NULL);
+	g_signal_connect(header, "setup", G_CALLBACK(hub_header_setup), NULL);
 	g_signal_connect(header, "bind", G_CALLBACK(hub_header_bind), NULL);
 	gtk_list_view_set_header_factory(GTK_LIST_VIEW(view), header);
 	hub->library.headers = header;
@@ -63,6 +63,8 @@ GtkWidget	*hub_build_list(t_hub *hub)
 	scroll = gtk_scrolled_window_new();
 	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), view);
 	gtk_widget_set_vexpand(scroll, TRUE);
+	gtk_widget_set_halign(scroll, GTK_ALIGN_CENTER);
+	gtk_widget_set_size_request(scroll, HUB_LIST_WIDTH, -1);
 	return (scroll);
 }
 

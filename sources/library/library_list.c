@@ -41,5 +41,6 @@ GtkWidget	*hub_flow_new(void)
 	gtk_flow_box_set_max_children_per_line(GTK_FLOW_BOX(flow), HUB_FLOW_MAX);
 	gtk_flow_box_set_column_spacing(GTK_FLOW_BOX(flow), 6);
 	gtk_flow_box_set_row_spacing(GTK_FLOW_BOX(flow), 6);
+	gtk_widget_set_halign(flow, GTK_ALIGN_CENTER);
 	return (flow);
 }
