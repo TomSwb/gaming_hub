@@ -23,6 +23,8 @@ void	hub_library_init(t_hub *hub)
 {
 	hub->library.games = NULL;
 	hub->library.selection = NULL;
+	hub->library.filters = NULL;
+	hub->library.sorted = NULL;
 	hub->library.views = NULL;
 	hub->library.picked = NULL;
 	hub->library.last = NULL;

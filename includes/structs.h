@@ -221,6 +221,8 @@ typedef struct s_library
 {
 	GListStore			*games;
 	GtkSingleSelection	*selection;
+	GtkEveryFilter		*filters;
+	GtkSortListModel	*sorted;
 	GtkWidget			*views;
 	t_hub_game			*picked;
 	t_hub_game			*last;

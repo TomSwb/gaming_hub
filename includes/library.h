@@ -57,6 +57,7 @@ GtkWidget	*hub_build_library(t_hub *hub);
 GtkWidget	*hub_build_list(t_hub *hub);
 GtkWidget	*hub_build_library_page(t_hub *hub);
 void		hub_library_refresh(GtkButton *self, gpointer user_data);
+void		hub_library_chain(t_library *library);
 
 // keyvalues.c
 gboolean	hub_kv_enter(t_kv_cursor *cursor, const gchar *key);

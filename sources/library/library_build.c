@@ -23,7 +23,7 @@ GtkWidget	*hub_build_library(t_hub *hub)
 			g_free, hub_cover_free);
 	hub_library_load(&hub->library);
 	hub_drives_watch(hub);
-	hub->library.selection = gtk_single_selection_new(G_LIST_MODEL(store));
+	hub_library_chain(&hub->library);
 	stack = gtk_stack_new();
 	hub->library.views = stack;
 	gtk_stack_add_titled(GTK_STACK(stack), hub_build_list(hub),
@@ -84,4 +84,21 @@ void	hub_library_refresh(GtkButton *self, gpointer user_data)
 {
 	(void)self;
 	hub_library_rescan(user_data);
+}
+
+void	hub_library_chain(t_library *library)
+{
+	GtkExpression		*name;
+	GtkFilterListModel	*filtered;
+	GtkSortListModel	*sorted;
+
+	library->filters = gtk_every_filter_new();
+	filtered = gtk_filter_list_model_new(G_LIST_MODEL(library->games),
+			GTK_FILTER(library->filters));
+	name = gtk_property_expression_new(hub_game_get_type(), NULL,
+			HUB_GAME_NAME);
+	sorted = gtk_sort_list_model_new(G_LIST_MODEL(filtered),
+			GTK_SORTER(gtk_string_sorter_new(name)));
+	library->sorted = sorted;
+	library->selection = gtk_single_selection_new(G_LIST_MODEL(sorted));
 }
