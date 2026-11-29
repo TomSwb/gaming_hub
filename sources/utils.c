@@ -78,6 +78,7 @@ void	hub_gfree_hub(t_hub *hub)
 	g_clear_object(&hub->library.running);
 	g_clear_object(&hub->library.headers);
 	g_clear_pointer(&hub->library.covers, g_hash_table_destroy);
+	g_clear_pointer(&hub->library.thumbs, g_hash_table_destroy);
 }
 
 void	hub_keep(gchar **slot, const char *name)

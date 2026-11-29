@@ -51,6 +51,7 @@ void	hub_library_entry(GListStore *store, GKeyFile *file,
 	game->path = g_key_file_get_string(file, group, HUB_GAME_PATH, NULL);
 	game->command = g_key_file_get_string(file, group, HUB_GAME_COMMAND, NULL);
 	game->cover = g_key_file_get_string(file, group, HUB_GAME_COVER, NULL);
+	game->wide = g_key_file_get_string(file, group, HUB_GAME_WIDE, NULL);
 	game->key = g_strdup(group);
 	hub_game_extras(game, file, group);
 	if (game->name == NULL)

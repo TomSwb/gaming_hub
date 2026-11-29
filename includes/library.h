@@ -101,6 +101,7 @@ void		hub_platform_add(GKeyFile *file, const t_platform *plat,
 void		hub_path_expand(gchar **path);
 gchar		*hub_platform_cover(const gchar *pattern, const gchar *id);
 gboolean	hub_program_exists(const gchar *command);
+void		hub_platform_patterns(GKeyFile *platform, t_platform *plat);
 
 // names.c
 void		hub_name_clear(t_dump_name *dump);
@@ -154,7 +155,7 @@ void		hub_drive_added(GVolumeMonitor *self, GVolume *volume,
 				gpointer user_data);
 
 // library_tiles.c
-GtkWidget	*hub_tile_slot(void);
+GtkWidget	*hub_tile_slot(gint width, gint height, gint icon);
 void		hub_tile_setup(GtkSignalListItemFactory *self, GObject *object,
 				gpointer user_data);
 void		hub_tile_bind(GtkSignalListItemFactory *self, GObject *object,
@@ -174,11 +175,15 @@ void		hub_settings_put(GKeyFile *file, t_library *library);
 // steam_cover.c
 gchar		*hub_steam_cover_find(const gchar *dir, const gchar *name);
 gchar		*hub_steam_cover(const gchar *id);
+gchar		*hub_steam_wide(const gchar *id);
 
 // covers.c
-GdkTexture	*hub_cover_load(const gchar *path);
+GdkTexture	*hub_cover_load(const gchar *path, gint width, gint height);
 void		hub_cover_free(gpointer texture);
-GdkTexture	*hub_cover_get(GHashTable *covers, const gchar *path);
+GdkTexture	*hub_cover_get(GHashTable *covers, const gchar *path, gint width,
+				gint height);
+void		hub_row_cover(GtkWidget *slot, const t_hub_game *game,
+				GHashTable *thumbs);
 
 // manual_dialog.c
 GtkWidget	*hub_manual_entry(GtkWidget *grid, const gchar *text,
@@ -301,5 +306,8 @@ void		hub_game_group_by(t_library *library, t_hub_game *game,
 GtkWidget	*hub_build_group_row(t_library *library);
 void		hub_group_changed(t_library *library);
 gboolean	hub_tag_match(gpointer item, gpointer user_data);
+
+// library_list.c
+GtkWidget	*hub_row_text(void);
 
 #endif

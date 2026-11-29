@@ -15,13 +15,14 @@
 void	hub_row_setup(GtkSignalListItemFactory *self, GObject *object,
 			gpointer user_data)
 {
-	GtkWidget	*label;
 	GtkWidget	*row;
 
 	(void)self;
 	(void)user_data;
-	label = gtk_label_new(NULL);
-	row = hub_labelled(NULL, label);
+	row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+	gtk_box_append(GTK_BOX(row), hub_tile_slot(HUB_THUMB_WIDTH,
+		HUB_THUMB_HEIGHT, HUB_THUMB_ICON));
+	gtk_box_append(GTK_BOX(row), hub_row_text());
 	gtk_box_append(GTK_BOX(row), gtk_label_new(NULL));
 	gtk_list_item_set_child(GTK_LIST_ITEM(object), row);
 }
@@ -32,16 +33,22 @@ void	hub_row_bind(GtkSignalListItemFactory *self, GObject *object,
 	GtkListItem	*item;
 	t_hub_game	*game;
 	GtkWidget	*row;
+	GtkWidget	*slot;
+	GtkWidget	*text;
 
 	(void)self;
 	(void)user_data;
 	item = GTK_LIST_ITEM(object);
 	game = hub_game_cast(gtk_list_item_get_item(item));
 	row = gtk_list_item_get_child(item);
-	gtk_label_set_text(GTK_LABEL(gtk_widget_get_first_child(row)),
+	slot = gtk_widget_get_first_child(row);
+	text = gtk_widget_get_next_sibling(slot);
+	hub_row_cover(slot, game, user_data);
+	gtk_label_set_text(GTK_LABEL(gtk_widget_get_first_child(text)),
 		game->name);
-	gtk_label_set_text(GTK_LABEL(gtk_widget_get_next_sibling(
-				gtk_widget_get_first_child(row))), game->platform);
+	gtk_widget_set_tooltip_text(gtk_widget_get_first_child(text), game->name);
+	gtk_label_set_text(GTK_LABEL(gtk_widget_get_last_child(text)),
+		game->platform);
 	hub_item_state(row, game);
 	g_signal_connect(game, HUB_NOTIFY_STATE, G_CALLBACK(hub_item_notify), row);
 }

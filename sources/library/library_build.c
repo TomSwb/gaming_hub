@@ -21,6 +21,8 @@ GtkWidget	*hub_build_library(t_hub *hub)
 	hub->library.games = store;
 	hub->library.covers = g_hash_table_new_full(g_str_hash, g_str_equal,
 			g_free, hub_cover_free);
+	hub->library.thumbs = g_hash_table_new_full(g_str_hash, g_str_equal,
+			g_free, hub_cover_free);
 	hub_library_load(&hub->library);
 	hub_drives_watch(hub);
 	hub_library_chain(&hub->library);
@@ -45,7 +47,8 @@ GtkWidget	*hub_build_list(t_hub *hub)
 
 	factory = gtk_signal_list_item_factory_new();
 	g_signal_connect(factory, "setup", G_CALLBACK(hub_row_setup), NULL);
-	g_signal_connect(factory, "bind", G_CALLBACK(hub_row_bind), NULL);
+	g_signal_connect(factory, "bind", G_CALLBACK(hub_row_bind),
+		hub->library.thumbs);
 	g_signal_connect(factory, "unbind", G_CALLBACK(hub_item_unbind), NULL);
 	view = gtk_list_view_new(GTK_SELECTION_MODEL(hub->library.selection),
 			factory);

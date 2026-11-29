@@ -12,17 +12,17 @@
 
 #include "gaming_hub.h"
 
-GtkWidget	*hub_tile_slot(void)
+GtkWidget	*hub_tile_slot(gint width, gint height, gint icon)
 {
 	GtkWidget	*slot;
 	GtkWidget	*image;
 	GtkWidget	*picture;
 
 	slot = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	gtk_widget_set_size_request(slot, HUB_TILE_WIDTH, HUB_TILE_HEIGHT);
+	gtk_widget_set_size_request(slot, width, height);
 	gtk_widget_add_css_class(slot, HUB_TILE_CSS);
 	image = gtk_image_new();
-	gtk_image_set_pixel_size(GTK_IMAGE(image), HUB_TILE_ICON);
+	gtk_image_set_pixel_size(GTK_IMAGE(image), icon);
 	gtk_image_set_from_icon_name(GTK_IMAGE(image), HUB_ICON_GAME);
 	gtk_widget_set_vexpand(image, TRUE);
 	gtk_box_append(GTK_BOX(slot), image);
@@ -44,7 +44,8 @@ void	hub_tile_setup(GtkSignalListItemFactory *self, GObject *object,
 	(void)user_data;
 	tile = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
 	gtk_widget_set_halign(tile, GTK_ALIGN_CENTER);
-	gtk_box_append(GTK_BOX(tile), hub_tile_slot());
+	gtk_box_append(GTK_BOX(tile), hub_tile_slot(HUB_TILE_WIDTH,
+			HUB_TILE_HEIGHT, HUB_TILE_ICON));
 	name = gtk_label_new(NULL);
 	gtk_label_set_wrap(GTK_LABEL(name), TRUE);
 	gtk_label_set_lines(GTK_LABEL(name), HUB_TILE_LINES);
@@ -110,7 +111,8 @@ void	hub_tile_cover(GtkWidget *slot, const t_hub_game *game,
 	picture = gtk_widget_get_last_child(slot);
 	texture = NULL;
 	if (game->cover)
-		texture = hub_cover_get(covers, game->cover);
+		texture = hub_cover_get(covers, game->cover, HUB_TILE_WIDTH,
+				HUB_TILE_HEIGHT);
 	gtk_picture_set_paintable(GTK_PICTURE(picture), GDK_PAINTABLE(texture));
 	gtk_widget_set_visible(image, texture == NULL);
 	gtk_widget_set_visible(picture, texture != NULL);

@@ -117,7 +117,8 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/group_count.c \
 	sources/library/group_keys.c \
 	sources/library/group_sort.c \
-	sources/library/group_row.c
+	sources/library/group_row.c \
+	sources/library/library_list.c
 
 SOURCES = sources/main.c \
 	sources/utils.c \

@@ -198,6 +198,7 @@ typedef struct s_hub_game
 	gchar			*group;
 	gchar			*section;
 	gchar			*order;
+	gchar			*wide;
 }	t_hub_game;
 
 typedef struct s_game_info
@@ -209,6 +210,7 @@ typedef struct s_game_info
 	const gchar		*path;
 	const gchar		*command;
 	const gchar		*cover;
+	const gchar		*wide;
 }	t_game_info;
 
 typedef struct s_platform
@@ -218,6 +220,7 @@ typedef struct s_platform
 	gchar		**extensions;
 	gchar		*command;
 	gchar		*cover;
+	gchar		*wide;
 }	t_platform;
 
 typedef struct s_hub_game_class
@@ -270,6 +273,7 @@ typedef struct s_library
 	gchar				*file_path;
 	GVolumeMonitor		*volumes;
 	GHashTable			*covers;
+	GHashTable			*thumbs;
 	t_manual			manual;
 }	t_library;
 

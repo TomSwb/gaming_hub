@@ -52,3 +52,13 @@ gboolean	hub_program_exists(const gchar *command)
 	g_strfreev(words);
 	return (found);
 }
+
+void	hub_platform_patterns(GKeyFile *platform, t_platform *plat)
+{
+	plat->cover = g_key_file_get_string(platform, plat->name,
+			HUB_PLAT_COVER, NULL);
+	plat->wide = g_key_file_get_string(platform, plat->name,
+			HUB_PLAT_WIDE, NULL);
+	hub_path_expand(&plat->cover);
+	hub_path_expand(&plat->wide);
+}

@@ -35,6 +35,7 @@ void	hub_library_init(t_hub *hub)
 	hub->library.file_path = NULL;
 	hub->library.volumes = NULL;
 	hub->library.covers = NULL;
+	hub->library.thumbs = NULL;
 	hub_widget_init(hub);
 	hub_manual_init(hub);
 }

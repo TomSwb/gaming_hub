@@ -32,6 +32,7 @@ void	hub_manual_read(t_manual *manual, t_game_info *info)
 	info->command = hub_manual_text(manual->command);
 	info->platform = hub_manual_text(manual->platform);
 	info->cover = hub_manual_text(manual->cover);
+	info->wide = NULL;
 }
 
 const gchar	*hub_manual_problem(const t_game_info *info)

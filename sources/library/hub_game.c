@@ -64,6 +64,7 @@ void	hub_game_init(GTypeInstance *instance, gpointer klass)
 	game->group = NULL;
 	game->section = NULL;
 	game->order = NULL;
+	game->wide = NULL;
 }
 
 void	hub_game_finalize(GObject *object)
@@ -85,6 +86,7 @@ void	hub_game_finalize(GObject *object)
 	g_free(game->group);
 	g_free(game->section);
 	g_free(game->order);
+	g_free(game->wide);
 	g_strfreev(game->tags);
 	parent = g_type_class_peek_parent(G_OBJECT_GET_CLASS(object));
 	parent->finalize(object);

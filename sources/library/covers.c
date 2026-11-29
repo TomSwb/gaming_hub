@@ -12,7 +12,7 @@
 
 #include "gaming_hub.h"
 
-GdkTexture	*hub_cover_load(const gchar *path)
+GdkTexture	*hub_cover_load(const gchar *path, gint width, gint height)
 {
 	GdkPixbuf		*pixbuf;
 	GdkTexture		*texture;
@@ -21,8 +21,8 @@ GdkTexture	*hub_cover_load(const gchar *path)
 	GdkMemoryFormat	format;
 
 	error = NULL;
-	pixbuf = gdk_pixbuf_new_from_file_at_scale(path, HUB_TILE_WIDTH,
-			HUB_TILE_HEIGHT, TRUE, &error);
+	pixbuf = gdk_pixbuf_new_from_file_at_scale(path, width,
+			height, TRUE, &error);
 	if (!pixbuf)
 	{
 		g_printerr("%s: %s\n", path, error->message);
@@ -47,13 +47,36 @@ void	hub_cover_free(gpointer texture)
 		g_object_unref(texture);
 }
 
-GdkTexture	*hub_cover_get(GHashTable *covers, const gchar *path)
+GdkTexture	*hub_cover_get(GHashTable *covers, const gchar *path, gint width,
+				gint height)
 {
 	gpointer	texture;
 
 	if (g_hash_table_lookup_extended(covers, path, NULL, &texture))
 		return (texture);
-	texture = hub_cover_load(path);
+	texture = hub_cover_load(path, width, height);
 	g_hash_table_insert(covers, g_strdup(path), texture);
 	return (texture);
+}
+
+void	hub_row_cover(GtkWidget *slot, const t_hub_game *game,
+			GHashTable *thumbs)
+{
+	GtkWidget	*image;
+	GtkWidget	*picture;
+	GdkTexture	*texture;
+
+	image = gtk_widget_get_first_child(slot);
+	picture = gtk_widget_get_last_child(slot);
+	texture = NULL;
+	if (game->wide)
+		texture = hub_cover_get(thumbs, game->wide, HUB_THUMB_WIDTH,
+				HUB_THUMB_HEIGHT);
+	if (!texture && game->cover)
+		texture = hub_cover_get(thumbs, game->cover, HUB_THUMB_WIDTH,
+				HUB_THUMB_HEIGHT);
+	gtk_picture_set_paintable(GTK_PICTURE(picture),
+		GDK_PAINTABLE(texture));
+	gtk_widget_set_visible(image, texture == NULL);
+	gtk_widget_set_visible(picture, texture != NULL);
 }

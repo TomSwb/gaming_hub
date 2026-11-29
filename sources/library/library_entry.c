@@ -56,6 +56,7 @@ void	hub_library_remember(GKeyFile *file, const t_game_info *info)
 	hub_library_set(file, group, HUB_GAME_PATH, info->path);
 	hub_library_set(file, group, HUB_GAME_COMMAND, info->command);
 	hub_library_set(file, group, HUB_GAME_COVER, info->cover);
+	hub_library_set(file, group, HUB_GAME_WIDE, info->wide);
 	g_free(group);
 }
 

@@ -50,3 +50,16 @@ gchar	*hub_steam_cover(const gchar *id)
 	g_free(dir);
 	return (cover);
 }
+
+gchar	*hub_steam_wide(const gchar *id)
+{
+	gchar	*dir;
+	gchar	*wide;
+
+	dir = g_build_filename(g_get_home_dir(), HUB_STEAM_COVERS, id, NULL);
+	wide = hub_steam_cover_find(dir, HUB_STEAM_WIDE);
+	if (!wide)
+		wide = hub_steam_cover_find(dir, HUB_STEAM_WIDE_NEW);
+	g_free(dir);
+	return (wide);
+}
