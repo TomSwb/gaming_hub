@@ -21,6 +21,7 @@ The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in 
 | 14 | Hide + Show hidden | 1–2 h (done 29 Nov, ~0.8 h) |
 | 15 | Add manually (done right after step 17, decided 28 Nov 22:41; the numbers stay) | 2 h (done 28 Nov, ~1.3 h) |
 | 16 | Grouping, Edit game dialog, group-by: split on 29 Nov into **16a** (data + Edit game dialog) and **16b** (grouping, section headers, Group by, new filters) | 4–7 h (done 29 Nov, ~4.4 h: 16a ~2.3 h for 2–3 h, 16b ~2.1 h for 2–4 h) |
+| 16+ | Extra (added 29 Nov): wide thumbnails in the list rows (Steam headers, SteamGridDB art fetched once), the two missing covers, two-line rows, wrapping control rows | ~0.3 h → 1–1.5 h (done 29 Nov, ~1.2 h) |
 | 17 | Covers (done right after step 12, decided 28 Nov; the numbers stay) | 2–3 h (done 28 Nov, ~1.6 h) |
 | 18 | Wrap-up: fps check (`glmark2`), norm, CPU / RAM | ~0.5 h |
 
@@ -1207,3 +1208,75 @@ tag=All tags
 **Noted:** the group names sort by character codes after `g_utf8_casefold` (an accented first letter would sort after "z"; names keep the right A–Z through their collate key); collapsible groups and grid headers are v2 ideas. **Next (extra, decided 29 Nov):** cover thumbnails in the list rows, before step 18.
 
 Code `gaming_hub` `97b71e3`, `97530f2`.
+
+## Extra: list thumbnails, two-line rows, wrapping controls (29 Nov, ~1.2 h)
+
+Asked for after 16b: the list looked plain next to the grid. Every **list row now starts with a wide 96 × 45 thumbnail** (Steam's 460 × 215 header shape), then the name with the platform under it in grey (the name ends with "…" when there's no room, with the full name as a tooltip), then the state. The two GameCube discs without a cover got one, so all 77 games have box art in the grid. The three control rows now **wrap** onto more lines in a narrow window, and the window can get much narrower than before.
+
+### Look by hand
+
+- Covers: only `[emulator:GLZF69]` (007 – Bons Baisers de Russie) and `[emulator:GSMF52]` (Spider-Man) had no `cover=` (Spider-Man 2 has one).
+- Steam's wide image: **460 × 215** for every game that has one, named `header.jpg` (older cache layout) or `library_header.jpg` one hash-named folder down (newer layout, e.g. Portal 2, Assassin's Creed); also there: `library_hero.jpg` (1920 × 620, usually without the title) and `logo.png`. (`file`'s first "NxN" is the JPEG's density, not its size: the size follows "precision 8".)
+- Dolphin, PrimeHack and PCSX2 only download tall covers: nothing wide on disk for the dumps or the OpenGOAL games.
+
+### Decisions (29 Nov, all A)
+
+| # | Question | Decided | Rejected |
+| --- | --- | --- | --- |
+| 1 | Size in the row | **A.** 96 × 45 at the start of the row | B. 128 × 60, C. 64 × 30 |
+| 2 | Steam | **A.** found at scan time: `header.jpg`, else `library_header.jpg`, directly or one hash folder down (`hub_steam_cover_find`); saved as `wide=` in `library.ini` | B. looked up at every bind |
+| 3 | Emulators | **A.** a `wide=` pattern per `platforms.ini` section (`%i` = the ID, kept only when the file exists), pointing at `~/Emulation/covers/wide/<ID>.jpg` | B. the discs' own banners (tiny, none for PS2) |
+| 4 | Manual games | **A.** `wide=` written into their sections once (no scan rewrites a manual game; Add sets none, Edit leaves it alone) | B. a "Wide image" field in Add / Edit |
+| 5 | Where the art comes from | **A.** SteamGridDB (its 920 × 430 "horizontal" grids are Steam's header shape), fetched **once, outside the hub**, by a Python script on my laptop (`fetch_art.py`, written by Claude) with my free API key in `~/.config/gaming_hub/sgdb_key` (`chmod 600`, never in a repo); the images stay out of the repo | B. libretro's title screens, C. the hub fetching (network code: v2) |
+| 6 | The two missing covers | **A.** fetched by the same script (600 × 900) into Dolphin's `GameCovers` folder as `<ID>.png` (so the existing `cover=` pattern and Dolphin both find them), with a copy in `~/Emulation/covers/gamecube/` | B. a new folder and pattern |
+| 7 | No wide image | **A.** the tall cover, small and centred in the slot, else the controller | B. the controller only |
+| 8 | Decoding | **A.** once at 96 × 45 into a second table (`t_library.thumbs`); `hub_cover_load` / `hub_cover_get` take the size | B. the tile-size texture scaled (taller rows) |
+| 9 | Grid | **A.** unchanged | B. wide tiles |
+
+Then, after seeing it: the gap between name and platform and the window's minimum width disliked → **two-line rows** (name over platform, the name ellipsized) and **wrapping control rows** (`GtkFlowBox`); the window's minimum width came from the **stack** too (a `GtkStack` is as wide as its widest page by default: `gtk_stack_set_hhomogeneous(…, FALSE)`). The wrapping rows look odd on a wide screen: noted for the styling step.
+
+### The fetch (outside the hub)
+
+`fetch_art.py`: searches each of the 30 non-Steam games on SteamGridDB by name (`/search/autocomplete`), takes the top-voted static 920 × 430 or 460 × 215 image (no NSFW or joke art), saves it as `~/Emulation/covers/wide/<ID>.jpg` (the Jak games by disc serial), fetches the two tall covers, writes `wide=` into the three `[manual:Jak…]` sections (hub closed, backup `library.ini.bak-wide`), skips files that exist. First run: 32 of 32, but three Bond games matched a game called just "James Bond 007"; a `--search` mode (ids and years) and an `IDS` table pinning a file to a SteamGridDB game id fixed them (From Russia with Love 34277, Nightfire 12863, Everything or Nothing 38844, Spider-Man (2002) 33572). GdkPixbuf reads by content, so a PNG saved as `.jpg` loads too.
+
+### The chain
+
+```
+scan: Steam  hub_steam_app_add → hub_steam_wide(id) → info.wide
+      emulator hub_platform_read → hub_platform_patterns (cover=, wide=, ~ expanded)
+               hub_platform_add  → hub_platform_cover(plat->wide, id) → info.wide
+      → hub_library_remember: wide= (removed when NULL)      manual: wide= from the fetch, never rescanned
+fill: hub_library_entry → game->wide
+list row (setup): [hub_tile_slot(96, 45, 32)] [hub_row_text: name (ellipsized) / platform (dim-label)] [state]
+list row (bind):  hub_row_cover(slot, game, thumbs): wide, else cover, decoded at 96 × 45 (hub_cover_get on t_library.thumbs)
+                  → picture or controller; name + tooltip, platform; hub_item_state (last child, dims the whole row)
+controls: three hub_flow_new rows (GtkFlowBox, no selection, up to 20 per line, 6 px): top (List / Grid, Add + Edit, Refresh),
+          filters (search, three drop-downs, Reset, Hide + Show hidden), group (Group by + its label, Universe, Tag)
+window: the page stack no longer as wide as its widest page (hhomogeneous FALSE)
+```
+
+### Pieces
+
+| Piece | What | Where |
+| --- | --- | --- |
+| `t_hub_game.wide`, `t_game_info.wide`, `t_platform.wide` | owned / borrowed / owned; `NULL` in `hub_game_init`, freed in `hub_game_finalize`; set in all three `t_game_info` fills (Steam, platforms, `hub_manual_read`: `NULL`) | `structs.h`, `hub_game.c`, `manual_add.c` |
+| `hub_steam_wide` | `header.jpg`, else `library_header.jpg`, through `hub_steam_cover_find` | `steam_cover.c` |
+| `hub_platform_patterns` | a section's optional `cover=` and `wide=` read and `~/`-expanded (out of `hub_platform_read`, at 23 lines now) | `paths.c` |
+| `hub_platform_add`, `hub_steam_app_add` | the wide path into `info.wide`, freed after `hub_library_remember` (`hub_platform_add` at 5 locals) | `platforms.c`, `steam_app.c` |
+| `hub_library_remember`, `hub_library_entry` | `wide=` written / read | `library_entry.c`, `library_file.c` |
+| `hub_cover_load`, `hub_cover_get` | the box to decode into as parameters (tiles: 160 × 240, rows: 96 × 45) | `covers.c` |
+| `t_library.thumbs` | the second texture table (owns paths and textures), made in `hub_build_library`, `NULL` in `hub_library_init`, destroyed in `hub_gfree_hub`; the row factory's `bind` data | `structs.h`, `library_build.c`, `inits_2.c`, `utils.c` |
+| `hub_tile_slot` | width, height and icon size as parameters: the same slot for tiles and rows | `library_tiles.c` |
+| `hub_row_cover` | the row's picture: wide, else tall, else the controller; the paintable set on every bind (`NULL` included) | `covers.c` |
+| `hub_row_text`, `hub_flow_new` | the name / platform box (name ellipsized, platform `dim-label`, the box stretching); one wrapping row | `library_list.c` (new) |
+| `hub_row_setup`, `hub_row_bind` | slot, text box, state label; bind fills them (+ the tooltip), state unchanged (last child) | `library_rows.c` |
+| Control rows | `hub_build_library_page` (top row: a flow box instead of the `GtkCenterBox`, Refresh appended after Add + Edit), `hub_build_library_tools` (the search no longer stretches: 24 lines), `hub_build_group_row` (Group by and its label in one box so they wrap together) | `library_build.c`, `library_tools.c`, `group_row.c` |
+| `hub_build_box` | `gtk_stack_set_hhomogeneous(stack, FALSE)` | `main_build.c` |
+| Texts | `HUB_GAME_WIDE`, `HUB_PLAT_WIDE`, `HUB_STEAM_WIDE` / `_NEW`, `HUB_THUMB_WIDTH` / `_HEIGHT` / `_ICON`, `HUB_DIM_CSS`, `HUB_FLOW_MAX` | `defaults.h` |
+| `platforms.example.ini` | `wide=~/Emulation/covers/wide/%i.jpg` after each `cover=` (my own `platforms.ini` too) | repo |
+
+**Tests:** 77 `wide=` lines after a rescan, none missing; the two new covers in the grid (77 of 77 covered); every row with its wide image, dimmed rows dimmed with their thumbnail; fast scrolling with no image on the wrong game; SSX 3's wide image moved away → its tall cover small and centred, back after Refresh; two-line rows, names ellipsized with a tooltip; the window narrowing until the controls wrap, every control still working; **0.0 % CPU at rest** (5 % then 1.5 % for ~4 s after maximizing, while new rows decode and the controls re-wrap), **~136 MiB** (+1 MiB); `make norm` clean.
+
+**Review:** no bugs; the new field in all three places and all three `t_game_info` fills; the thumbs table made, `NULL`ed and freed like the covers'.
+
+Code `gaming_hub` `7643487`, `6122af0`.

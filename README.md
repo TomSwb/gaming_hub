@@ -54,6 +54,8 @@ It is also a learning project: event-driven programming in C with GTK4, GLib/GOb
 
 <img src="assets/historic/library_done/universe_serie_grouping.png" alt="List view grouped by Universe → series: a third row with Group by, All universes and All tags; bold headers Assassin's Creed (four games), Asterix & Obelix (three), Burnout (two), DC · Batman: Arkham (three), Other DC games (Justice League Heroes) and Jak & Daxter (four), each game with its platform on the right" width="500">
 
+**Milestone 7, extra (29 Nov):** list thumbnails. Every list row starts with the game's wide image (Steam's own headers, and SteamGridDB banners fetched once for my disc dumps and the Jak games), then the name with the platform under it; long names end with "…". The two GameCube discs without box art got theirs, so all 77 games have a cover, and the library's buttons and filters wrap onto more lines in a narrow window.
+
 #### Brief overview:
 
 The window is snapped to one half of the laptop screen (Super+Left/Right), next to the YouTube Music app on the other half.
