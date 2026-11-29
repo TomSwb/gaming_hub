@@ -309,5 +309,6 @@ gboolean	hub_tag_match(gpointer item, gpointer user_data);
 
 // library_list.c
 GtkWidget	*hub_row_text(void);
+GtkWidget	*hub_flow_new(void);
 
 #endif

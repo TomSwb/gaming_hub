@@ -21,7 +21,7 @@ void	hub_row_setup(GtkSignalListItemFactory *self, GObject *object,
 	(void)user_data;
 	row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
 	gtk_box_append(GTK_BOX(row), hub_tile_slot(HUB_THUMB_WIDTH,
-		HUB_THUMB_HEIGHT, HUB_THUMB_ICON));
+			HUB_THUMB_HEIGHT, HUB_THUMB_ICON));
 	gtk_box_append(GTK_BOX(row), hub_row_text());
 	gtk_box_append(GTK_BOX(row), gtk_label_new(NULL));
 	gtk_list_item_set_child(GTK_LIST_ITEM(object), row);

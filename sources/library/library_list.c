@@ -31,3 +31,15 @@ GtkWidget	*hub_row_text(void)
 	gtk_box_append(GTK_BOX(text), platform);
 	return (text);
 }
+
+GtkWidget	*hub_flow_new(void)
+{
+	GtkWidget	*flow;
+
+	flow = gtk_flow_box_new();
+	gtk_flow_box_set_selection_mode(GTK_FLOW_BOX(flow), GTK_SELECTION_NONE);
+	gtk_flow_box_set_max_children_per_line(GTK_FLOW_BOX(flow), HUB_FLOW_MAX);
+	gtk_flow_box_set_column_spacing(GTK_FLOW_BOX(flow), 6);
+	gtk_flow_box_set_row_spacing(GTK_FLOW_BOX(flow), 6);
+	return (flow);
+}

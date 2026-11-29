@@ -20,6 +20,7 @@ GtkWidget	*hub_build_box(t_hub *hub)
 	box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
 	hub->sections = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
 	stack = gtk_stack_new();
+	gtk_stack_set_hhomogeneous(GTK_STACK(stack), FALSE);
 	hub->stack = stack;
 	g_signal_connect(stack, "notify::visible-child-name",
 		G_CALLBACK(hub_page_changed), hub);

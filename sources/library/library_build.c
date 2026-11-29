@@ -74,16 +74,16 @@ GtkWidget	*hub_build_library_page(t_hub *hub)
 	GtkWidget	*refresh;
 
 	page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
-	row = gtk_center_box_new();
+	row = hub_flow_new();
 	switcher = gtk_stack_switcher_new();
 	refresh = gtk_button_new_with_label("Refresh");
 	g_signal_connect(refresh, "clicked", G_CALLBACK(hub_library_refresh), hub);
-	gtk_center_box_set_start_widget(GTK_CENTER_BOX(row), switcher);
-	gtk_center_box_set_end_widget(GTK_CENTER_BOX(row), refresh);
+	gtk_flow_box_append(GTK_FLOW_BOX(row), switcher);
 	gtk_box_append(GTK_BOX(page), row);
 	gtk_box_append(GTK_BOX(page), hub_build_library(hub));
-	gtk_center_box_set_center_widget(GTK_CENTER_BOX(row),
+	gtk_flow_box_append(GTK_FLOW_BOX(row),
 		hub_build_game_buttons(hub));
+	gtk_flow_box_append(GTK_FLOW_BOX(row), refresh);
 	gtk_box_insert_child_after(GTK_BOX(page),
 		hub_build_group_row(&hub->library), row);
 	gtk_box_insert_child_after(GTK_BOX(page),

@@ -17,10 +17,9 @@ GtkWidget	*hub_build_library_tools(t_hub *hub, GtkWidget *page)
 	GtkWidget	*row;
 	GtkWidget	*search;
 
-	row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+	row = hub_flow_new();
 	search = gtk_search_entry_new();
 	hub->library.search = search;
-	gtk_widget_set_hexpand(search, TRUE);
 	gtk_search_entry_set_placeholder_text(GTK_SEARCH_ENTRY(search),
 		HUB_SEARCH_HINT);
 	gtk_search_entry_set_key_capture_widget(GTK_SEARCH_ENTRY(search), page);
@@ -28,15 +27,15 @@ GtkWidget	*hub_build_library_tools(t_hub *hub, GtkWidget *page)
 		GTK_FILTER(gtk_custom_filter_new(hub_search_match, search, NULL)));
 	g_signal_connect_swapped(search, "search-changed",
 		G_CALLBACK(hub_filters_apply), &hub->library);
-	gtk_box_append(GTK_BOX(row), search);
-	gtk_box_append(GTK_BOX(row), hub_build_choice(&hub->library,
+	gtk_flow_box_append(GTK_FLOW_BOX(row), search);
+	gtk_flow_box_append(GTK_FLOW_BOX(row), hub_build_choice(&hub->library,
 			HUB_PLATFORM_ALL, hub_platform_match, &hub->library.platform));
-	gtk_box_append(GTK_BOX(row), hub_build_choice(&hub->library,
+	gtk_flow_box_append(GTK_FLOW_BOX(row), hub_build_choice(&hub->library,
 			HUB_SOURCE_CHOICES, hub_source_match, &hub->library.source));
-	gtk_box_append(GTK_BOX(row), hub_build_choice(&hub->library,
+	gtk_flow_box_append(GTK_FLOW_BOX(row), hub_build_choice(&hub->library,
 			HUB_STATE_CHOICES, hub_state_match, &hub->library.state));
-	gtk_box_append(GTK_BOX(row), hub_build_reset(&hub->library));
-	gtk_box_append(GTK_BOX(row), hub_build_hidden(&hub->library));
+	gtk_flow_box_append(GTK_FLOW_BOX(row), hub_build_reset(&hub->library));
+	gtk_flow_box_append(GTK_FLOW_BOX(row), hub_build_hidden(&hub->library));
 	hub_filters_load(&hub->library);
 	return (row);
 }

@@ -17,20 +17,23 @@ GtkWidget	*hub_build_group_row(t_library *library)
 	GtkWidget	*row;
 	gchar		**names;
 	GtkWidget	*group;
+	GtkWidget	*pair;
 
-	row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+	row = hub_flow_new();
+	pair = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
 	names = g_strsplit(HUB_GROUP_CHOICES, ";", -1);
 	group = gtk_drop_down_new_from_strings((const gchar * const *)names);
 	g_strfreev(names);
 	library->group = group;
 	g_signal_connect_swapped(group, HUB_NOTIFY_CHOICE,
 		G_CALLBACK(hub_group_changed), library);
-	gtk_box_append(GTK_BOX(row), gtk_label_new(HUB_GROUP_LABEL));
-	gtk_box_append(GTK_BOX(row), group);
-	gtk_box_append(GTK_BOX(row), hub_build_choice(library, HUB_UNIVERSE_ALL,
-			hub_universe_match, &library->universe));
-	gtk_box_append(GTK_BOX(row), hub_build_choice(library, HUB_TAG_CHOICES,
-			hub_tag_match, &library->tag));
+	gtk_box_append(GTK_BOX(pair), gtk_label_new(HUB_GROUP_LABEL));
+	gtk_box_append(GTK_BOX(pair), group);
+	gtk_flow_box_append(GTK_FLOW_BOX(row), pair);
+	gtk_flow_box_append(GTK_FLOW_BOX(row), hub_build_choice(library,
+			HUB_UNIVERSE_ALL, hub_universe_match, &library->universe));
+	gtk_flow_box_append(GTK_FLOW_BOX(row), hub_build_choice(library,
+			HUB_TAG_CHOICES, hub_tag_match, &library->tag));
 	return (row);
 }
 

@@ -217,6 +217,7 @@
 # define HUB_THUMB_WIDTH 96
 # define HUB_THUMB_HEIGHT 45
 # define HUB_THUMB_ICON 32
+# define HUB_FLOW_MAX 20
 
 # define HUB_TILE_CSS "card"
 # define HUB_CSS_ERROR "error"
