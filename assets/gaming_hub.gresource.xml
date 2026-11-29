@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+	<gresource prefix="/ch/bitminded/GamingHub">
+		<file alias="style.css">style/style.css</file>
+	</gresource>
+	<gresource prefix="/ch/bitminded/GamingHub/icons/scalable/actions">
+		<file alias="hub-eye.svg">branding/icons/eye_icon.svg</file>
+		<file alias="hub-neck.svg">branding/icons/neck_icon.svg</file>
+		<file alias="hub-stretch.svg">branding/icons/stretch_icon.svg</file>
+		<file alias="hub-water.svg">branding/icons/water_icon.svg</file>
+		<file alias="hub-time.svg">branding/icons/time_icon.svg</file>
+	</gresource>
+</gresources>

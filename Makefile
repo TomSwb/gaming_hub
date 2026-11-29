@@ -132,14 +132,21 @@ FILES = ${SOURCES} \
 OBJ_DIR = objs
 OBJS = ${FILES:%.c=${OBJ_DIR}/%.o}
 
+RES_DIR = assets
+RES_XML = ${RES_DIR}/gaming_hub.gresource.xml
+RES_C = ${OBJ_DIR}/resources.c
+RES_OBJ = ${OBJ_DIR}/resources.o
+
+RES_DEPS := ${shell glib-compile-resources --sourcedir=${RES_DIR} --generate-dependencies ${RES_XML}}
+
 all: libft compile_flags.txt ${NAME}
 
 libft:
 	@${MAKE} -C ${LIBFT_DIR} --no-print-directory
 
-${NAME}: ${LIBFT} ${OBJS}
+${NAME}: ${LIBFT} ${OBJS} ${RES_OBJ}
 	@echo "LD ${NAME}"
-	@${CC} ${CFLAGS} ${OBJS} ${PKG_LIBS} ${LIBFT} -o ${NAME}
+	@${CC} ${CFLAGS} ${OBJS} ${RES_OBJ} ${PKG_LIBS} ${LIBFT} -o ${NAME}
 
 compile_flags.txt: Makefile
 	@printf '%s\n' ${CFLAGS} ${PKG_CFLAGS} ${INCLUDES} > $@
@@ -148,6 +155,15 @@ ${OBJ_DIR}/%.o: %.c ${HEADERS}
 	@mkdir -p ${dir $@}
 	@echo "CC $<"
 	@${CC} ${CFLAGS} ${PKG_CFLAGS} ${INCLUDES} -c $< -o $@
+
+${RES_C}: ${RES_XML} ${RES_DEPS}
+	@mkdir -p ${dir $@}
+	@echo "GEN $@"
+	@glib-compile-resources --sourcedir=${RES_DIR} --generate-source --target=$@ $<
+
+${RES_OBJ}: ${RES_C}
+	@echo "CC $<"
+	@${CC} ${CFLAGS} ${PKG_CFLAGS} -c $< -o $@
 
 clean:
 	@rm -rf ${OBJ_DIR}
