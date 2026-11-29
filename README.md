@@ -52,6 +52,8 @@ It is also a learning project: event-driven programming in C with GTK4, GLib/GOb
 
 **Milestone 7, step 16b (29 Nov):** grouping. The library is grouped by universe → series → "Other … games" → Standalone, with a bold header above each group in the list (series in release order); a third row has **Group by** (Universe → series, Platform, Source, None) and two new filters, **Universe** and **Tag** (Crossover, Local multiplayer), all remembered. The grid keeps the same order without headers.
 
+<img src="assets/historic/library_done/universe_serie_grouping.png" alt="List view grouped by Universe → series: a third row with Group by, All universes and All tags; bold headers Assassin's Creed (four games), Asterix & Obelix (three), Burnout (two), DC · Batman: Arkham (three), Other DC games (Justice League Heroes) and Jak & Daxter (four), each game with its platform on the right" width="500">
+
 #### Brief overview:
 
 The window is snapped to one half of the laptop screen (Super+Left/Right), next to the YouTube Music app on the other half.

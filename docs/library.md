@@ -1107,7 +1107,7 @@ Code `gaming_hub` `be6d74d`, `fcc0f3c`.
 
 ## Step 16b: grouping, section headers, Group by (29 Nov, ~2.1 h)
 
-The library is now **grouped**: by default universe → series → "Other <universe> games" → Standalone, with a bold **header** above each group in the list view (the grid keeps the same order without headers: `GtkGridView` has none). A **Group by** drop-down (Universe → series, Platform, Source, None) sits in a third row with two new filters, **Universe** and **Tag**; all three are remembered in `settings.ini`, Reset clears the two filters but not Group by. My whole library got its universes, series, years and tags in one go (a script I checked, below).
+The library is now **grouped**: by default universe → series → "Other <universe> games" → Standalone, with a bold **header** above each group in the list view (the grid keeps the same order without headers: `GtkGridView` has none). A **Group by** drop-down (Universe → series, Platform, Source, None) sits in a third row with two new filters, **Universe** and **Tag**; all three are remembered in `settings.ini`, Reset clears the two filters but not Group by. My whole library got its universes, series, years and tags in one go (a script I checked, below). Screenshot: `assets/historic/library_done/universe_serie_grouping.png`.
 
 | # | Piece | State |
 | --- | --- | --- |
