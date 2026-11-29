@@ -106,6 +106,10 @@
 # define HUB_KEY_EMULATOR "emulator:%s"
 # define HUB_KEY_MANUAL "manual:%s"
 
+# define HUB_SEARCH_HINT "Search games"
+# define HUB_SOURCE_CHOICES "All sources;Steam;Emulator;Manual"
+# define HUB_NOTIFY_CHOICE "notify::selected"
+
 # define HUB_MANUAL_BUTTON "Add a game …"
 # define HUB_MANUAL_TITLE "Game not showing? Add it manually"
 # define HUB_HINT_NAME "Jak II"

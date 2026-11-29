@@ -198,4 +198,14 @@ void		hub_manual_chosen(GObject *source, GAsyncResult *result,
 				gpointer user_data);
 void		hub_manual_choose(GtkButton *self, gpointer user_data);
 
+// library_tools.c
+GtkWidget	*hub_build_library_tools(t_hub *hub, GtkWidget *page);
+gboolean	hub_search_match(gpointer item, gpointer user_data);
+void		hub_filters_apply(t_library *library);
+
+// library_choices.c
+GtkWidget	*hub_build_choice(t_library *library, const gchar *choices,
+				GtkCustomFilterFunc match);
+gboolean	hub_source_match(gpointer item, gpointer user_data);
+
 #endif

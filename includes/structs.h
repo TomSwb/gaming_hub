@@ -223,6 +223,7 @@ typedef struct s_library
 	GtkSingleSelection	*selection;
 	GtkEveryFilter		*filters;
 	GtkSortListModel	*sorted;
+	GtkWidget			*search;
 	GtkWidget			*views;
 	t_hub_game			*picked;
 	t_hub_game			*last;

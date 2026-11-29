@@ -75,6 +75,8 @@ GtkWidget	*hub_build_library_page(t_hub *hub)
 	gtk_center_box_set_end_widget(GTK_CENTER_BOX(row), refresh);
 	gtk_box_append(GTK_BOX(page), row);
 	gtk_box_append(GTK_BOX(page), hub_build_library(hub));
+	gtk_box_insert_child_after(GTK_BOX(page),
+		hub_build_library_tools(hub, page), row);
 	gtk_stack_switcher_set_stack(GTK_STACK_SWITCHER(switcher),
 		GTK_STACK(hub->library.views));
 	return (page);

@@ -103,7 +103,9 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/covers.c \
 	sources/library/manual_dialog.c \
 	sources/library/manual_add.c \
-	sources/library/manual_cover.c
+	sources/library/manual_cover.c \
+	sources/library/library_tools.c \
+	sources/library/library_choices.c
 
 SOURCES = sources/main.c \
 	sources/utils.c \
