@@ -254,5 +254,14 @@ void		hub_edit_picked(GObject *self, GParamSpec *pspec,
 gboolean	hub_edit_year(GtkWidget *entry, gint *year);
 void		hub_edit_write(GKeyFile *file, t_manual *manual, gint year);
 void		hub_edit_save(GtkButton *self, gpointer user_data);
+void		hub_edit_name(GKeyFile *file, t_manual *manual);
+void		hub_edit_tags_save(GKeyFile *file, t_manual *manual);
+
+// edit_manual.c
+void		hub_edit_manual(GtkWidget *grid, t_manual *manual);
+const gchar	*hub_edit_check(t_manual *manual, gint *year);
+void		hub_edit_manual_save(GKeyFile *file, t_manual *manual);
+GtkWidget	*hub_edit_remove_button(t_hub *hub);
+void		hub_edit_remove(GtkButton *self, gpointer user_data);
 
 #endif

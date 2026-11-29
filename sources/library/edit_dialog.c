@@ -57,6 +57,8 @@ GtkWidget	*hub_dialog_new(GtkButton *self, t_manual *manual,
 	gtk_widget_set_margin_start(box, HUB_DIALOG_MARGIN);
 	gtk_widget_set_margin_end(box, HUB_DIALOG_MARGIN);
 	gtk_window_set_child(GTK_WINDOW(window), box);
+	gtk_window_set_default_widget(GTK_WINDOW(window), manual->confirm);
+	gtk_widget_add_css_class(manual->message, HUB_CSS_ERROR);
 	gtk_window_present(GTK_WINDOW(window));
 	return (window);
 }
@@ -71,6 +73,7 @@ void	hub_edit_open(GtkButton *self, gpointer user_data)
 	game = gtk_single_selection_get_selected_item(hub->library.selection);
 	if (!game)
 		return ;
+	hub_manual_init(hub);
 	hub->library.manual.game = game;
 	window = hub_dialog_new(self, &hub->library.manual, HUB_EDIT_TITLE,
 			hub_edit_build(hub));
@@ -97,6 +100,8 @@ GtkWidget	*hub_edit_build(t_hub *hub)
 	hub_edit_pick(hub, grid, G_STRUCT_OFFSET(t_hub_game, series), 2);
 	manual->year = hub_manual_entry(grid, "Year", HUB_HINT_YEAR, 3);
 	hub_edit_tags(grid, manual, 4);
+	if (manual->game->source == GAME_MANUAL)
+		hub_edit_manual(grid, manual);
 	manual->message = gtk_label_new(NULL);
 	gtk_box_append(GTK_BOX(box), grid);
 	gtk_box_append(GTK_BOX(box), manual->message);

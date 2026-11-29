@@ -59,4 +59,5 @@ void	hub_manual_init(t_hub *hub)
 	hub->library.manual.crossover = NULL;
 	hub->library.manual.local = NULL;
 	hub->library.manual.game = NULL;
+	hub->library.manual.confirm = NULL;
 }

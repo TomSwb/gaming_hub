@@ -112,7 +112,8 @@ LIBRARY = sources/library/hub_game.c \
 	sources/library/edit_dialog.c \
 	sources/library/edit_fields.c \
 	sources/library/edit_choices.c \
-	sources/library/edit_save.c
+	sources/library/edit_save.c \
+	sources/library/edit_manual.c
 
 SOURCES = sources/main.c \
 	sources/utils.c \

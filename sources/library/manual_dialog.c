@@ -23,6 +23,7 @@ GtkWidget	*hub_manual_entry(GtkWidget *grid, const gchar *text,
 	entry = gtk_entry_new();
 	gtk_entry_set_placeholder_text(GTK_ENTRY(entry), hint);
 	gtk_widget_set_hexpand(entry, TRUE);
+	gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
 	gtk_grid_attach(GTK_GRID(grid), label, 0, row, 1, 1);
 	gtk_grid_attach(GTK_GRID(grid), entry, 1, row, 1, 1);
 	return (entry);
@@ -47,6 +48,7 @@ GtkWidget	*hub_manual_buttons(t_hub *hub)
 	gtk_widget_set_halign(row, GTK_ALIGN_END);
 	cancel = gtk_button_new_with_label("Cancel");
 	add = gtk_button_new_with_label("Add");
+	hub->library.manual.confirm = add;
 	gtk_widget_add_css_class(add, "suggested-action");
 	g_signal_connect(cancel, "clicked",
 		G_CALLBACK(hub_manual_close), &hub->library.manual);

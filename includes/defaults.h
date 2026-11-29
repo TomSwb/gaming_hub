@@ -138,6 +138,8 @@
 # define HUB_YEAR_HIGHEST 2100
 # define HUB_EDIT_BAD_YEAR "Year: a number from 1970 to 2100, or empty."
 # define HUB_MANUAL_TITLE "Game not showing? Add it manually"
+# define HUB_EDIT_REMOVE "Remove"
+# define HUB_EDIT_SURE "Click again to remove"
 # define HUB_DIALOG_WIDTH 600
 # define HUB_DIALOG_MARGIN 12
 # define HUB_HINT_NAME "Jak II"
@@ -184,6 +186,7 @@
 # define HUB_HIDDEN_KEY "hidden"
 
 # define HUB_TILE_CSS "card"
+# define HUB_CSS_ERROR "error"
 
 # define HUB_GAMEMODE "gamemoderun"
 # define HUB_FILE_MARK "%f"

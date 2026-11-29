@@ -227,6 +227,7 @@ typedef struct s_manual
 	GtkWidget	*crossover;
 	GtkWidget	*local;
 	t_hub_game	*game;
+	GtkWidget	*confirm;
 }	t_manual;
 
 typedef struct s_library

@@ -38,10 +38,13 @@ GtkWidget	*hub_edit_buttons(t_hub *hub)
 	gtk_widget_set_halign(row, GTK_ALIGN_END);
 	cancel = gtk_button_new_with_label("Cancel");
 	save = gtk_button_new_with_label(HUB_EDIT_SAVE);
+	hub->library.manual.confirm = save;
 	gtk_widget_add_css_class(save, "suggested-action");
 	g_signal_connect(cancel, "clicked",
 		G_CALLBACK(hub_manual_close), &hub->library.manual);
 	g_signal_connect(save, "clicked", G_CALLBACK(hub_edit_save), hub);
+	if (hub->library.manual.game->source == GAME_MANUAL)
+		gtk_box_append(GTK_BOX(row), hub_edit_remove_button(hub));
 	gtk_box_append(GTK_BOX(row), cancel);
 	gtk_box_append(GTK_BOX(row), save);
 	return (row);
@@ -62,6 +65,8 @@ void	hub_edit_fill(t_manual *manual)
 	game = manual->game;
 	gtk_editable_set_text(GTK_EDITABLE(manual->name), game->name);
 	if (game->universe)
+		gtk_editable_set_text(GTK_EDITABLE(manual->universe), game->universe);
+	if (game->series)
 		gtk_editable_set_text(GTK_EDITABLE(manual->series), game->series);
 	if (game->year > 0)
 	{
