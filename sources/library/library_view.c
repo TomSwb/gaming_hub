@@ -20,6 +20,9 @@ void	hub_view_focus(t_library *library, GtkListScrollFlags flags)
 	view = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(
 				gtk_stack_get_visible_child(GTK_STACK(library->views))));
 	position = gtk_single_selection_get_selected(library->selection);
+	if (position == GTK_INVALID_LIST_POSITION
+		&& g_list_model_get_n_items(G_LIST_MODEL(library->selection)) > 0)
+		position = 0;
 	if (position != GTK_INVALID_LIST_POSITION && GTK_IS_GRID_VIEW(view))
 		gtk_grid_view_scroll_to(GTK_GRID_VIEW(view), position, flags, NULL);
 	else if (position != GTK_INVALID_LIST_POSITION)

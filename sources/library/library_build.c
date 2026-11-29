@@ -117,4 +117,6 @@ void	hub_library_chain(t_library *library)
 	g_object_unref(section);
 	library->sorted = sorted;
 	library->selection = gtk_single_selection_new(G_LIST_MODEL(sorted));
+	gtk_single_selection_set_autoselect(library->selection, FALSE);
+	gtk_single_selection_set_can_unselect(library->selection, TRUE);
 }
