@@ -26,7 +26,6 @@ GType		hub_game_get_type(void);
 void		hub_game_class_init(gpointer klass, gpointer data);
 void		hub_game_init(GTypeInstance *instance, gpointer klass);
 void		hub_game_finalize(GObject *object);
-t_hub_game	*hub_game_new(const t_game_info *info);
 
 // hub_game_props.c
 void		hub_game_install_props(GObjectClass *object_class);

@@ -115,7 +115,7 @@
 # define HUB_SEARCH_HINT "Search games"
 // order must follow t_game_source ("All" first)
 # define HUB_SOURCE_CHOICES "All sources;Steam;Emulator;Manual"
-// order must follow t_game_state ("All" first).
+// order must follow t_game_state ("All" first)
 # define HUB_STATE_CHOICES "All states;Ready;Drive not connected;Not installed"
 # define HUB_NOTIFY_CHOICE "notify::selected"
 # define HUB_PLATFORM_ALL "All platforms"
@@ -144,12 +144,12 @@
 # define HUB_DIALOG_MARGIN 12
 # define HUB_HINT_NAME "Jak II"
 # define HUB_HINT_COMMAND "Full path and arguments (no ~, no gamemoderun)"
-# define HUB_HINT_PLATFORM "PS2, PC, …"
+# define HUB_HINT_PLATFORM "PS2, PC…"
 # define HUB_HINT_COVER "Optional: an image, ideally 2:3"
 # define HUB_MANUAL_EMPTY "Name, command and platform are needed."
 # define HUB_MANUAL_NO_PROGRAM "Program not found: give full path, without ~."
 # define HUB_MANUAL_NO_COVER "No image file at that cover path."
-# define HUB_MANUAL_DUPLICATE "A game with this name is already in the library."
+# define HUB_MANUAL_DUPLICATE "A manual game already has this name."
 
 # define HUB_DISC_HEADER 32
 # define HUB_DISC_ID_LEN 6

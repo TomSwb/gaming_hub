@@ -91,16 +91,3 @@ void	hub_game_finalize(GObject *object)
 	parent = g_type_class_peek_parent(G_OBJECT_GET_CLASS(object));
 	parent->finalize(object);
 }
-
-t_hub_game	*hub_game_new(const t_game_info *info)
-{
-	return (g_object_new(hub_game_get_type(),
-			HUB_GAME_NAME, info->name,
-			HUB_GAME_SOURCE, info->source,
-			HUB_GAME_PLATFORM, info->platform,
-			HUB_GAME_ID, info->id,
-			HUB_GAME_PATH, info->path,
-			HUB_GAME_COMMAND, info->command,
-			HUB_GAME_COVER, info->cover,
-			NULL));
-}
