@@ -107,12 +107,10 @@
 # define HUB_KEY_MANUAL "manual:%s"
 
 # define HUB_SEARCH_HINT "Search games"
+// order must follow t_game_source ("All" first)
 # define HUB_SOURCE_CHOICES "All sources;Steam;Emulator;Manual"
-// stored as a number in library.ini: add new sources at
-// the end only = must follow t_game_source
+// order must follow t_game_state ("All" first).
 # define HUB_STATE_CHOICES "All states;Ready;Drive not connected;Not installed"
-// stored as a number in library.ini: add new state at
-// the end only = must follow t_game_state
 # define HUB_NOTIFY_CHOICE "notify::selected"
 # define HUB_PLATFORM_ALL "All platforms"
 # define HUB_RESET_LABEL "Reset filters"

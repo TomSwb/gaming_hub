@@ -29,7 +29,6 @@ GtkWidget	*hub_build_library_tools(t_hub *hub, GtkWidget *page)
 	g_signal_connect_swapped(search, "search-changed",
 		G_CALLBACK(hub_filters_apply), &hub->library);
 	gtk_box_append(GTK_BOX(row), search);
-	gtk_box_append(GTK_BOX(row), hub->library.platform);
 	gtk_box_append(GTK_BOX(row), hub_build_choice(&hub->library,
 			HUB_PLATFORM_ALL, hub_platform_match, &hub->library.platform));
 	gtk_box_append(GTK_BOX(row), hub_build_choice(&hub->library,

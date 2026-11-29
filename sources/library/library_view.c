@@ -46,7 +46,7 @@ void	hub_settings_save(t_library *library)
 		g_key_file_save_to_file(file, path, &error);
 	}
 	if (error)
-		g_printerr("%s: %s - setting not saved\n", path, error->message);
+		g_printerr("%s: %s - settings not saved\n", path, error->message);
 	g_clear_error(&error);
 	g_key_file_free(file);
 	g_free(path);
