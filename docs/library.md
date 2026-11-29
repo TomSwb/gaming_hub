@@ -1,6 +1,6 @@
 # The game library (milestone 7)
 
-The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in one list or grid, started from the hub. Built in 18 small steps; this page grows with them. Back to the [README](../README.md). Plan: [`game-dashboard.md`](https://github.com/TomSwb/set_up/blob/main/docs/gaming-hub/game-dashboard.md) and [`game-library.md`](https://github.com/TomSwb/set_up/blob/main/docs/gaming-hub/game-library.md) in my set_up repo.
+The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in one list or grid, started from the hub. Built in 18 small steps (step 11 moved to v2, plus an extra), **done 29 Nov 2026** after ~34.5 h (estimate 36.5–54 h). Back to the [README](../README.md). Plan: [`game-dashboard.md`](https://github.com/TomSwb/set_up/blob/main/docs/gaming-hub/game-dashboard.md) and [`game-library.md`](https://github.com/TomSwb/set_up/blob/main/docs/gaming-hub/game-library.md) in my set_up repo.
 
 ## The steps (planned 22 Nov)
 
@@ -23,7 +23,7 @@ The hub's home screen: every game (Steam and my GameCube, Wii and PS2 dumps) in 
 | 16 | Grouping, Edit game dialog, group-by: split on 29 Nov into **16a** (data + Edit game dialog) and **16b** (grouping, section headers, Group by, new filters) | 4–7 h (done 29 Nov, ~4.4 h: 16a ~2.3 h for 2–3 h, 16b ~2.1 h for 2–4 h) |
 | 16+ | Extra (added 29 Nov): wide thumbnails in the list rows (Steam headers, SteamGridDB art fetched once), the two missing covers, two-line rows, wrapping control rows | ~0.3 h → 1–1.5 h (done 29 Nov, ~1.2 h) |
 | 17 | Covers (done right after step 12, decided 28 Nov; the numbers stay) | 2–3 h (done 28 Nov, ~1.6 h) |
-| 18 | Wrap-up: fps check (`glmark2`), norm, CPU / RAM | ~0.5 h |
+| 18 | Wrap-up: fps check (`glmark2`), norm, CPU / RAM | ~0.5 h (done 29 Nov, ~0.4 h + the benchmark runs) |
 
 ## Step 1: look by hand (22 Nov, ~0.3 h)
 
@@ -1280,3 +1280,23 @@ window: the page stack no longer as wide as its widest page (hhomogeneous FALSE)
 **Review:** no bugs; the new field in all three places and all three `t_game_info` fills; the thumbs table made, `NULL`ed and freed like the covers'.
 
 Code `gaming_hub` `7643487`, `6122af0`.
+
+## Step 18: wrap-up (29 Nov, ~0.4 h + the benchmark runs)
+
+| # | Piece | State |
+| --- | --- | --- |
+| 1 | `hub_game_new` (no caller since step 9) deleted; `t_game_info` and the properties stay (every scanner, Add and `hub_library_key` use the struct; `notify::state` needs the `state` property) | done |
+| 2 | Three texts noted on the way: the State comment's stray full stop, `HUB_HINT_PLATFORM` without the space before "…", `HUB_MANUAL_DUPLICATE` → "A manual game already has this name." (the check only compares manual games; shortened to fit 80 columns, a `#define` can't be split) | done |
+| 3 | `make re` with `-Wall -Wextra -Werror`: no warning; `make norm`: every file OK | done |
+| 4 | `glmark2`, charger in, Balanced, `gnome-session-inhibit --inhibit idle:suspend`, the hub on the library grid beside it | done |
+| 5 | CPU / RAM, review, docs | done |
+
+**fps cost:** a first pair (without, then with) gave 3937 / 3604 (−8.5 %), but the second run started on a chip still hot from the first. With a cool-down and the order reversed: **3893 with the hub, 3927 without: −0.9 %**, noise, the same as at milestone 2 (−1.0 % on 10 Nov). The higher baseline (≈ 3930 against 3581 on 10 Nov) is most likely the fan cleaned on 19 Nov. Lesson kept: run the "with" case first, or let the chip cool between runs.
+
+**At rest:** 0.0 % CPU (a few seconds of 1.5–5 % after maximizing, while new rows decode their thumbnails and the controls re-wrap), ~136 MiB.
+
+**Review:** no bugs; `hub_game.c` now 4 functions.
+
+Code `gaming_hub` `3648400`.
+
+**Milestone 7 in numbers:** 17 steps (step 11 moved to v2) plus the list-thumbnails extra, 22–29 Nov 2026, ~34.5 h for an estimate of 36.5–54 h; 77 games (47 Steam, 27 disc dumps on four platforms, 3 added by hand), every one with a cover and a wide thumbnail; 0.0 % CPU at rest, ~136 MiB, no measurable fps cost. Left for later: Heroic (GOG / Epic) when I buy a game there; v2 ideas: play history and "recently played", background cover loading for slow disks, live folder watching, collapsible groups, headers in the grid, fetching art from the hub.
