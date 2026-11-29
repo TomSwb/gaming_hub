@@ -224,6 +224,9 @@ typedef struct s_library
 	GtkEveryFilter		*filters;
 	GtkSortListModel	*sorted;
 	GtkWidget			*search;
+	GtkWidget			*platform;
+	GtkWidget			*source;
+	GtkWidget			*state;
 	GtkWidget			*views;
 	t_hub_game			*picked;
 	t_hub_game			*last;

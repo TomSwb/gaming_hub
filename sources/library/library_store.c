@@ -20,6 +20,7 @@ void	hub_library_rescan(t_hub *hub)
 	hub_platforms_scan(hub->library.file);
 	hub_library_fill(&hub->library);
 	hub_library_check(&hub->library);
+	hub_platforms_list(&hub->library);
 	hub_library_save(&hub->library);
 	hub_library_reselect(&hub->library);
 }
@@ -42,5 +43,5 @@ void	hub_library_reselect(t_library *library)
 		g_object_unref(game);
 		i++;
 	}
-	hub_view_focus(library);
+	hub_view_focus(library, GTK_LIST_SCROLL_FOCUS);
 }

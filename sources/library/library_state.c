@@ -98,6 +98,8 @@ void	hub_library_check(t_library *library)
 		g_object_unref(game);
 		i++;
 	}
+	gtk_filter_changed(GTK_FILTER(library->filters),
+		GTK_FILTER_CHANGE_DIFFERENT);
 	g_list_free_full(mounts, (GDestroyNotify)g_unix_mount_entry_free);
 }
 

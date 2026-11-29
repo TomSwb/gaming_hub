@@ -163,11 +163,12 @@ void		hub_tile_cover(GtkWidget *slot, const t_hub_game *game,
 				GHashTable *covers);
 
 // library_view.c
-void		hub_view_focus(t_library *library);
-void		hub_view_save(const gchar *view);
+void		hub_view_focus(t_library *library, GtkListScrollFlags flags);
+void		hub_settings_save(t_library *library);
 void		hub_view_changed(GObject *self,
 				GParamSpec *pspec, gpointer user_data);
 void		hub_view_load(t_library *library);
+void		hub_settings_put(GKeyFile *file, t_library *library);
 
 // steam_cover.c
 gchar		*hub_steam_cover_find(const gchar *dir, const gchar *name);
@@ -202,10 +203,24 @@ void		hub_manual_choose(GtkButton *self, gpointer user_data);
 GtkWidget	*hub_build_library_tools(t_hub *hub, GtkWidget *page);
 gboolean	hub_search_match(gpointer item, gpointer user_data);
 void		hub_filters_apply(t_library *library);
+void		hub_filters_load(t_library *library);
 
 // library_choices.c
 GtkWidget	*hub_build_choice(t_library *library, const gchar *choices,
-				GtkCustomFilterFunc match);
+				GtkCustomFilterFunc match, GtkWidget **slot);
 gboolean	hub_source_match(gpointer item, gpointer user_data);
+gboolean	hub_state_match(gpointer item, gpointer user_data);
+const gchar	*hub_choice_name(GtkWidget *choice);
+void		hub_choice_pick(GKeyFile *file, const gchar *key, GtkWidget *choice,
+				gboolean add);
+
+// library_platforms.c
+gboolean	hub_platform_match(gpointer item, gpointer user_data);
+GPtrArray	*hub_platforms_names(GListModel *games);
+void		hub_platforms_list(t_library *library);
+
+// library_reset.c
+void		hub_filters_reset(t_library *library);
+GtkWidget	*hub_build_reset(t_library *library);
 
 #endif

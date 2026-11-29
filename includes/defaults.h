@@ -108,7 +108,14 @@
 
 # define HUB_SEARCH_HINT "Search games"
 # define HUB_SOURCE_CHOICES "All sources;Steam;Emulator;Manual"
+// stored as a number in library.ini: add new sources at
+// the end only = must follow t_game_source
+# define HUB_STATE_CHOICES "All states;Ready;Drive not connected;Not installed"
+// stored as a number in library.ini: add new state at
+// the end only = must follow t_game_state
 # define HUB_NOTIFY_CHOICE "notify::selected"
+# define HUB_PLATFORM_ALL "All platforms"
+# define HUB_RESET_LABEL "Reset filters"
 
 # define HUB_MANUAL_BUTTON "Add a game …"
 # define HUB_MANUAL_TITLE "Game not showing? Add it manually"
@@ -148,6 +155,10 @@
 # define HUB_SETTINGS_FILE "settings.ini"
 # define HUB_VIEW_GROUP "library"
 # define HUB_VIEW_KEY "view"
+# define HUB_SEARCH_KEY "search"
+# define HUB_PLATFORM_KEY "platform"
+# define HUB_SOURCE_KEY "source"
+# define HUB_STATE_KEY "state"
 
 # define HUB_TILE_CSS "card"
 

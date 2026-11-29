@@ -26,6 +26,9 @@ void	hub_library_init(t_hub *hub)
 	hub->library.filters = NULL;
 	hub->library.sorted = NULL;
 	hub->library.search = NULL;
+	hub->library.platform = NULL;
+	hub->library.source = NULL;
+	hub->library.state = NULL;
 	hub->library.views = NULL;
 	hub->library.picked = NULL;
 	hub->library.last = NULL;
