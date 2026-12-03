@@ -55,12 +55,7 @@ void	hub_show_playing(t_hub *hub, const gchar *format)
 {
 	gchar	*text;
 
-	if (!hub->library.picked)
-	{
-		gtk_label_set_text(GTK_LABEL(hub->library.playing), "");
-		return ;
-	}
-	text = g_strdup_printf(format, hub->library.picked->name);
+	text = g_strdup(format);
 	gtk_label_set_text(GTK_LABEL(hub->library.playing), text);
 	g_free(text);
 }

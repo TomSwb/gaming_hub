@@ -159,8 +159,8 @@
 # define HUB_GC_MAGIC "\xC2\x33\x9F\x3D"
 # define HUB_MAGIC_LEN 4
 
-# define HUB_STARTING "Starting %s ..."
-# define HUB_PLAYING "Playing %s"
+# define HUB_STARTING "Starting ..."
+# define HUB_PLAYING "Playing"
 # define HUB_PLUG_IN "Plug in %s"
 # define HUB_NOT_INSTALLED "Not installed"
 # define HUB_HIDDEN "Hidden"
