@@ -66,6 +66,8 @@ The blocks inside (`InstalledDepots`, `UserConfig`, `MountedConfig`) are skipped
 
 **Tools are not games (decided 22 Nov, option A):** no manifest key says "tool". `LastOwner` is `"0"` for the Steam Linux Runtimes (1.0, 2.0, 4.0) and Proton 11.0, but my account id for Steamworks Common Redistributables (`228980`) and Ubisoft Connect Services (`4099820`, needed by the Assassin's Creed and Splinter Cell games). **Rule:** skip a manifest when `LastOwner` is `"0"` **or** its `appid` is in a short skip list in `defaults.h`. New Proton and runtime versions are caught by the first test. Rejected: a skip list only (every new Proton needs an entry), showing everything and hiding by hand (Hide is only for Not installed games). The only file that really says "tool", `appcache/appinfo.vdf`, is binary.
 
+**Update 16 Dec:** the `LastOwner` test is not reliable on its own. After a Steam update, Steam Linux Runtime 2.0 (soldier, `1391110`) and 4.0 (`4183110`) carried my account id in `LastOwner` and showed up in the library as games (1.0 scout, `1070560`, still had `"0"`). Both added to `HUB_STEAM_SKIP`. A rescan never removes entries from `library.ini`, so their two sections were deleted by hand (hub closed, backup first). If another tool appears (a runtime or Proton version): add its appid to the skip list, then delete its `[steam:<appid>]` section.
+
 ### My dumps
 
 `~/Emulation/roms/gc` (4), `roms/wii` (6), `roms/ps2` (12): 22 games, all `.iso`, all named `Title (Region) [ID].iso`. Cases the name parser meets:
