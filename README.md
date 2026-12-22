@@ -163,7 +163,7 @@ Each one is usable on its own. Full plan: [`docs/gaming-hub/game-dashboard.md`](
 - [ ] 8. Temperature graph with Cairo (moved to v2 on 28 Nov 2026)
 - [ ] 9. FPS from MangoHud (stretch, moved to v2 on 28 Nov 2026)
 
-**Planned (19 Dec 2026):** Gaming Hub Mobile, an Android app for my emulation games (library and launcher only). Plan: [`docs/mobile.md`](docs/mobile.md).
+**Planned (19 Dec 2026):** Gaming Hub Mobile, an Android app for my emulation games (library and launcher only). Since 23 Dec it has its own repo, private for now; first version of the plan: [`docs/mobile.md`](docs/mobile.md).
 
 Dropped 20 Nov 2026: the old milestone 7 (session log, game notes, stop ritual, monthly review); only a silent session log for the library's play history stayed, inside milestone 7, and moved to v2 on 28 Nov 2026. The milestones after it were renumbered (old 8–10 are now 7–9; commits and docs before 20 Nov use the old numbers).
 
@@ -183,7 +183,7 @@ Dropped 20 Nov 2026: the old milestone 7 (session log, game notes, stop ritual, 
 | [`docs/sound.md`](docs/sound.md) | Milestone 6, steps 6–7: sliders on the default output and input, output buttons, the mic following, rebuilding when devices come and go |
 | [`docs/library.md`](docs/library.md) | Milestone 7: the game library, step by step (Steam's files and the KeyValues parser, emulator folders and disc names, launching and the session loop, the library file, states and live drives, grid and covers, adding and editing games, search and filters, Hide, grouping, list thumbnails, the wrap-up) |
 | [`docs/style.md`](docs/style.md) | The styling step: the palette and its roles, the resource bundle, loading the CSS, dark only, the classes, calm while playing, the layout fixes |
-| [`docs/mobile.md`](docs/mobile.md) | Plan (19 Dec 2026, not started): an Android version for my emulation games only (library, launcher, the look; no timer), in Kotlin and Jetpack Compose |
+| [`docs/mobile.md`](docs/mobile.md) | First plan (19 Dec 2026; continued in the app's own repo): an Android version for my emulation games only (library, launcher, the look; no timer), in Kotlin and Jetpack Compose |
 
 ## Credits
 

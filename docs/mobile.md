@@ -1,5 +1,7 @@
 # Gaming Hub Mobile (plan)
 
+> **Moved on 23 Dec 2026.** The app has its own repo (`gaming_hub_mobile`, private for now) and the plan continues there. This page is the first version, from 19 Dec, kept as a record.
+
 An Android version of the hub for my emulation games only: the library and the launcher, in my wife's look, on a phone in a telescopic controller. **Planned 19 Dec 2026, not started.** Back to the [README](../README.md).
 
 ## What it is, and what it isn't
