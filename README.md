@@ -10,6 +10,10 @@ Linux · C and GTK4 · Steam, emulators and any other game
 
 [What it does](#what-it-does) · [Install](#install) · [Hook it to your games](#hook-it-to-your-games) · [Settings](#settings) · [Milestones](#milestones) · [Docs](#documentation)
 
+| Library | Playing | Break |
+| --- | --- | --- |
+| ![The library as a grid with covers, search, filters and grouping; games on a disconnected drive say which drive to plug in](assets/screenshots/library.png) | ![The session page: the countdown, Pause and End Session, then sound, power profile and live stats](assets/screenshots/session.png) | ![The break page: stand, roll neck and shoulder, drink water, and a Done button](assets/screenshots/break.png) |
+
 </div>
 
 ---
