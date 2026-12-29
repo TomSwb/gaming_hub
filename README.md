@@ -1,64 +1,96 @@
+<div align="center">
+
+<img src="assets/branding/icons/remote_icon.svg" width="150" alt="The app's icon: a game controller">
+
 # Gaming_Hub - a program by TomSwb
+
+**Pick a game, plan the session, take real breaks: one window beside the game, for my laptop screen.**
+
+Linux · C and GTK4 · Steam, emulators and any other game
+
+[What it does](#what-it-does) · [Install](#install) · [Hook it to your games](#hook-it-to-your-games) · [Settings](#settings) · [Milestones](#milestones) · [Docs](#documentation)
+
+</div>
+
+---
 
 ## Description
 
-#### Goal:
-
-A small GTK4 window for my laptop screen while I game on the TV or projector. It opens when a game starts, shows what I care about during a session (system stats, headset, break timer, power), and acts as the break reminder of my Healthy Gaming Charter.
+A small window for my laptop screen while I game on the TV or projector. It's my game library, it opens when a game starts, shows what I care about during a session, and acts as the break reminder of my Healthy Gaming Charter.
 
 It is also a learning project: event-driven programming in C with GTK4, GLib/GObject, D-Bus and libpulse, all new to me.
 
-> ✅ **v1 is finished.** Built milestone by milestone from 8 to 29 Nov 2026: live stats, the session timer with breaks and an eye cue, auto-start through GameMode, the Sound and power sections, and the game library, the hub's home screen, all in my wife's palette and icons. The temperature graph and FPS are planned for v2.
+> ✅ **v1 is finished**, built milestone by milestone from 8 to 29 Nov 2026. The temperature graph and FPS are planned for v2.
 
-#### Screenshots
+### What it does
 
-**Milestone 2 (10 Nov):** the first working prototype, every stat live and refreshed once a second.
+| | |
+| --- | --- |
+| 📚 **Library** | The home screen: Steam games, emulator games (any emulator) and games added by hand, in a list or a grid with covers |
+| 🔎 **Search, filters, groups** | By platform, source, state, universe or tag; grouped by universe → series. All remembered |
+| 🔌 **Follows the drives** | A game shows as Ready, "Plug in" with the name of its drive, or Not installed, and changes live when a drive comes or goes |
+| 🚀 **Launcher** | Plans the session, starts the game, and brings the library back when it closes, the countdown still running |
+| ⏱️ **Timer** | Session length, breaks, a wind-down warning and a 20-20-20 eye cue, with pop-ups and a bell |
+| 🎧 **Sound** | Volume and mute of the output and the mic, a button per output, a Bluetooth headset's battery |
+| 🔋 **Power** | The power profiles, and an alert when the charger comes out or the battery reaches 25 % in a session |
+| 📊 **Live stats** | RAM, CPU, temperature and fan, GPU, battery |
+| 🎨 **Look** | My wife's five colours and icons, calm while I play |
 
-<img src="assets/historic/first_working_prototype.png" alt="Gaming Hub window showing RAM, CPU, temperature and fan, GPU frequency and battery" width="300">
+**One rule: the hub must not cost fps.** Laptop graphics share one power budget between CPU and GPU, so it refreshes once a second, redraws only what changed and has no animations. Measured with `glmark2`: −0.9 %, which is noise.
 
-**Milestone 3 (19 Nov):** the timer. Plan a session, play with a countdown, get a break screen, a 20-20-20 eye cue, and notifications with a bell; the stats stay under every page.
+I snap it to one half of the laptop screen (Super+←/→), with the YouTube Music app on the other half.
+
+<details>
+<summary><b>Where the data comes from</b></summary>
+
+| Part | Source |
+| --- | --- |
+| Library | Steam's `libraryfolders.vdf` and `appmanifest_*.acf`, `platforms.ini` and the game folders, the hub's own `library.ini` |
+| Timer | GLib timers, GtkMediaFile, GNotification |
+| Sound | PipeWire through libpulse; the headset's battery from BlueZ over D-Bus |
+| Power | the power-profiles D-Bus API (tuned-ppd); charger and battery from `/sys` |
+| Stats | `/proc`, `/sys/class/drm`, `/sys/class/hwmon`, `/sys/class/power_supply` |
+| Temperature graph (v2) | GtkDrawingArea and Cairo |
+| FPS (v2, if possible) | MangoHud's log |
+
+</details>
+
+<details>
+<summary><b>📷 Screenshots along the way (8 – 29 Nov 2026)</b></summary>
+
+The hub as it grew, **before my wife's colours** (the styling step came last, on 29 Nov 2026).
+
+**Milestone 2 (10 Nov):** the first working prototype, every stat live.
+
+<img src="assets/historic/first_working_prototype.png" alt="The first window: RAM, CPU, temperature and fan, GPU frequency and battery" width="300">
+
+**Milestone 3 (19 Nov):** the timer.
 
 | Plan | Playing | Eye cue | Break |
 | --- | --- | --- | --- |
-| <img src="assets/historic/timer_done/planning_page.png" alt="Plan page: Pop-ups and Sound checkboxes, session length, break interval and wind-down fields, an alarm icon and Start" width="200"> | <img src="assets/historic/timer_done/timer_running.png" alt="Session page: countdown 1:59:59, controller icon, Pause and End Session" width="200"> | <img src="assets/historic/timer_done/eye_cue.png" alt="Session page with the eye cue: Look at something 6m away for 20 seconds" width="200"> | <img src="assets/historic/timer_done/break_page.png" alt="Break page: Stand, Roll neck and shoulder, Drink water icons and a Done button" width="200"> |
+| <img src="assets/historic/timer_done/planning_page.png" alt="Plan page: session length, break interval, wind-down, Pop-ups and Sound, Start" width="200"> | <img src="assets/historic/timer_done/timer_running.png" alt="Session page: countdown, controller icon, Pause and End Session" width="200"> | <img src="assets/historic/timer_done/eye_cue.png" alt="Eye cue: Look at something 6m away for 20 seconds" width="200"> | <img src="assets/historic/timer_done/break_page.png" alt="Break page: Stand, Roll neck and shoulder, Drink water, and a Done button" width="200"> |
 
-**Milestones 5–6 (22 Nov):** the Sound section (output buttons, volume and mic of the current devices) and the power profile buttons.
+**Milestones 5 and 6 (22 Nov):** the Sound section and the power profiles.
 
-<img src="assets/historic/headset_power_done/image.png" alt="Gaming Hub plan page: the Sound title, Speaker and Xbox Wireless Headset buttons, volume and mic sliders with Mute, the power profile buttons and the stats" width="300">
+<img src="assets/historic/headset_power_done/image.png" alt="Output buttons, volume and mic sliders with Mute, the power profile buttons and the stats" width="300">
 
-**Milestone 7 (22–29 Nov):** the game library, the hub's home screen. Steam games come from Steam's own library files, disc dumps from the folders listed in a platforms file (any emulator; title, region and ID read from the file name), and anything else can be added by hand. Every game the hub has ever seen stays in its library file, shown as Ready, "Plug in <drive>" or Not installed, following drives as they are plugged in and out. List or grid, with covers and wide thumbnails; search and filters (platform, source, state, universe, tag), all remembered; Hide for games that aren't installed; grouped by universe → series (or by platform or source) with a header per group; an Edit dialog for names, universe, series, year and tags. Picking a game plans the session and starts it (Steam through its link, emulators as a watched process); when it closes, the library comes back with the session's countdown on top. No measurable fps cost (`glmark2`: −0.9 %, noise). Details: [`docs/library.md`](docs/library.md).
+**Milestone 7 (22–29 Nov):** the game library.
 
 | Grouped list | Grid with covers | Search and filters |
 | --- | --- | --- |
-| <img src="assets/historic/library_done/universe_serie_grouping.png" alt="List view grouped by Universe → series: a third row with Group by, All universes and All tags; bold headers Assassin's Creed (four games), Asterix & Obelix (three), Burnout (two), DC · Batman: Arkham (three), Other DC games (Justice League Heroes) and Jak & Daxter (four), each game with its platform on the right" width="260"> | <img src="assets/historic/library_done/covers_showing.png" alt="Grid view with covers: Ori and the Blind Forest, Shadow of the Tomb Raider, Assassin's Creed, Sniper Elite 3, Batman Arkham City and more Steam games; at the bottom the GameCube games, SSX 3 with its cover and 007 and Spider-Man (no cover) with the controller icon" width="260"> | <img src="assets/historic/library_done/filters_done.png" alt="Grid view with the new second row: a Search games box, All platforms, All sources (open, showing All sources, Steam, Emulator, Manual), All states and Reset filters; the games A–Z: 007 - Agent Under Fire selected, 007 - Bons Baisers de Russie with the controller placeholder, 007 - Everything or Nothing, 007 - Nightfire, then the Assassin's Creed games" width="260"> |
+| <img src="assets/historic/library_done/universe_serie_grouping.png" alt="List view grouped by universe and series, each game with its platform on the right" width="260"> | <img src="assets/historic/library_done/covers_showing.png" alt="Grid view with covers, and the controller icon where there is none" width="260"> | <img src="assets/historic/library_done/filters_done.png" alt="Grid view with the search box and the platform, source and state filters" width="260"> |
 
 | Edit game | Add a game | Hide and Show hidden |
 | --- | --- | --- |
-| <img src="assets/branding/icons/edit_game.png" alt="The Edit game dialog for Jak and Daxter - The Precursor Legacy: Name filled, Universe and Series empty with their grey hints and a Pick… drop-down each, Year empty, Tags with Crossover and Local multiplayer check boxes, then Command, Platform OpenGOAL and Cover with Choose…; Remove in red, Cancel and Save in blue" width="260"> | <img src="assets/historic/library_done/add_game.png" alt="The Add a game dialog titled Game not showing? Add it manually, with Name, Command, Platform and Cover fields showing their grey hints, and Cancel and Add buttons" width="260"> | <img src="assets/historic/library_done/hidden_button_in.png" alt="Grid view with the second row ending in Reset filters, a greyed-out Hide button and an unticked Show hidden check box; Sonic Adventure 2, Sonic and All-Stars Racing Transformed, Sonic Heroes and Sonic Rumble Party (selected) with their covers" width="260"> |
+| <img src="assets/branding/icons/edit_game.png" alt="Edit game dialog: name, universe, series, year, tags, command, platform and cover" width="260"> | <img src="assets/historic/library_done/add_game.png" alt="Add a game dialog: name, command, platform and cover" width="260"> | <img src="assets/historic/library_done/hidden_button_in.png" alt="Grid view with the Hide button and the Show hidden check box" width="260"> |
 
-#### Brief overview:
+</details>
 
-The window is snapped to one half of the laptop screen (Super+Left/Right), next to the YouTube Music app on the other half.
+**On Android:** Gaming Hub Mobile is the phone version, for my emulation games (library and launcher only), written in Kotlin and Jetpack Compose. Its v1 is finished too (29 Dec 2026). It has its own repo, private for now; the first plan: [`docs/mobile.md`](docs/mobile.md).
 
-| Panel | Shows / does | Data source |
-| --- | --- | --- |
-| Stats | CPU % and frequency, GPU frequency and busy %, temperatures, RAM, battery and charger | `/proc`, `/sys/class/drm`, `/sys/class/hwmon`, `/sys/class/power_supply` |
-| Sound | Volume and mute of the output and the mic (milestone 5); a button per output to switch what I'm listening on, the mic following it, a Bluetooth headset's battery (milestone 6) | PipeWire through libpulse; battery from BlueZ over D-Bus |
-| Timer | Session plan, breaks, wind-down warning, 20-20-20 eye cue, pause button | GLib timers, GtkMediaFile, GNotification |
-| Power | Power Saver / Balanced / Performance buttons; alerts when unplugged or at 25 % during a session | power-profiles D-Bus API (tuned-ppd); charger and battery from `/sys` |
-| Library | The home screen: Steam games, emulator games (any emulator, through a platforms file) and games added by hand, in a list or a grid with covers; search, filters, grouping, Hide, an Edit dialog; picks and starts games | Steam's `libraryfolders.vdf` + `appmanifest_*.acf`, `platforms.ini` + game folders, the hub's `library.ini` |
-| Temp graph (v2) | Temperature over the whole session | GtkDrawingArea + Cairo |
-| FPS (stretch, v2) | Frame rate and frame time | MangoHud's log, if it can be read live |
+## Install
 
-**Starts and stops by itself:** every game launches through `gamemoderun`, and GameMode's `[custom] start=` / `end=` hooks run the hub. It is single-instance (GtkApplication), so the end hook just tells the running window to close the session. Emulators get `gamemoderun` added once to their app shortcut, so they open the hub too.
-
-**Rule: the hub must not cost fps.** Iris Xe shares one power budget between CPU and GPU, so the hub refreshes once a second, redraws only what changed and has no animations. Checked at milestone 2 and at the end.
-
-Code layout and how each part works: see [Documentation](#documentation).
-
-## Instructions
-
-Linux with GTK4's development package (and, from milestone 5, the PulseAudio client library; PipeWire speaks its API):
+Linux with GTK4's development package and the PulseAudio client library (PipeWire speaks its API):
 
 ```bash
 # Fedora
@@ -72,8 +104,6 @@ make
 
 **Install** (for your user only, no root): `make install` builds the hub, copies it to `~/.local/bin/gaming_hub` and writes `~/.local/share/applications/ch.bitminded.GamingHub.desktop`, so the hub is in the app menu and can be started as `gaming_hub`. `make uninstall` removes exactly those two files. Another location: `make install PREFIX=/some/where`. A running GNOME may keep showing an older menu entry until you log out and back in.
 
-**Command line:**
-
 | Command | What it does |
 | --- | --- |
 | `gaming_hub` | opens the hub, or brings the open one to the front (one instance only) |
@@ -81,33 +111,18 @@ make
 | `gaming_hub --end` | a game closed: a running session goes to the "Between Games" page, its countdown keeps running; opens nothing if the hub isn't running |
 | `gaming_hub --help` | lists the options |
 
+After pulling a new version, run `make install` again, so the installed copy is up to date.
+
+<details>
+<summary><b>Notes on building and the editor</b></summary>
+
 The Makefile gets GTK's compiler and linker flags from `pkg-config`, so it builds on any distribution without editing paths.
 
 **Editor support:** `make` also writes `compile_flags.txt` (one flag per line, from the same `pkg-config` output) so clangd finds GTK's headers. It is generated for each machine and not tracked in git.
 
-**Settings (optional):** the timer works with built-in defaults. To change them, create `~/.config/gaming_hub/settings.ini`; any key you leave out keeps its default:
-
-```ini
-# Gaming Hub timer settings
-[timer]
-session_minutes=120
-wind_down_minutes=10
-break_every_minutes=50
-eye_every_minutes=20
-eye_seconds=20
-popups=true
-sound=true
-```
-
-The file is read when the window opens; no rebuild needed. It only decides what the plan page shows at first: session length, break interval, wind-down and the two checkboxes can be changed there for each session. Numbers must be whole numbers above 0; `popups` and `sound` take `true` or `false`, **lowercase** (`TRUE` is an invalid value for GLib). A missing, broken or invalid key gives one line on the terminal and its default is used.
-
-**Library:** Steam games are found by themselves (every Steam library folder). To add games from emulators, copy [`platforms.example.ini`](platforms.example.ini) to `~/.config/gaming_hub/platforms.ini` and change the folders and commands to yours: one section per platform, every file in its `folder` with one of its `extensions` becomes a game (`~/` = your home folder). Optional per section: `cover=` and `wide=`, file patterns for a tall cover and a wide thumbnail where `%i` is the game's ID (only used when the file exists). Without the file the hub shows only Steam games, silently. Games the scanners can't find (native games, other launchers) are added with "Add a game…" (full path to the program, no `~`; the hub adds `gamemoderun` itself). Everything the hub has seen is kept in `~/.local/share/gaming_hub/library.ini` (edit it only with the hub closed); the list's view, search, filters and Group by are remembered in `settings.ini`'s `[library]` section.
-
-**Sound:** the Sound section follows the system's default output and input (whatever GNOME's menu or the volume keys use), with one button per output to switch it; a Bluetooth headset's battery shows beside the title. Without a sound server its controls stay greyed out. After pulling a new version, run `make install` again so the installed copy is up to date.
-
-**Notifications need the `.desktop` file** that `make install` writes: GNOME only shows notifications from apps it can match to a `.desktop` file named after the app id, so a hub run from the repo without installing shows none. With Do Not Disturb on, GNOME shows no banners at all (they go to the message list); the bell still rings.
-
 Packaging (Flatpak or RPM) is a later idea.
+
+</details>
 
 ## Hook it to your games
 
@@ -147,6 +162,37 @@ Tested on Fedora 44 with GameMode 1.8.2: Steam games, the Flatpaks of Dolphin, P
 
 On Wayland an app can't choose its screen: GNOME opens the hub where the pointer or the focused window is. Move it with Super+Shift+←/→, snap it with Super+←/→.
 
+## Settings
+
+Everything here is optional: the hub works without any file.
+
+### Your emulator games
+
+Steam games are found by themselves (every Steam library folder). To add games from emulators, copy [`platforms.example.ini`](platforms.example.ini) to `~/.config/gaming_hub/platforms.ini` and change the folders and commands to yours: one section per platform, every file in its `folder` with one of its `extensions` becomes a game (`~/` = your home folder). Optional per section: `cover=` and `wide=`, file patterns for a tall cover and a wide thumbnail where `%i` is the game's ID (only used when the file exists). Without the file the hub shows only Steam games, silently. Games the scanners can't find (native games, other launchers) are added with "Add a game…" (full path to the program, no `~`; the hub adds `gamemoderun` itself). Everything the hub has seen is kept in `~/.local/share/gaming_hub/library.ini` (edit it only with the hub closed); the list's view, search, filters and Group by are remembered in `settings.ini`'s `[library]` section.
+
+### The timer
+
+The timer works with built-in defaults. To change them, create `~/.config/gaming_hub/settings.ini`; any key you leave out keeps its default:
+
+```ini
+# Gaming Hub timer settings
+[timer]
+session_minutes=120
+wind_down_minutes=10
+break_every_minutes=50
+eye_every_minutes=20
+eye_seconds=20
+popups=true
+sound=true
+```
+
+The file is read when the window opens; no rebuild needed. It only decides what the plan page shows at first: session length, break interval, wind-down and the two checkboxes can be changed there for each session. Numbers must be whole numbers above 0; `popups` and `sound` take `true` or `false`, **lowercase** (`TRUE` is an invalid value for GLib). A missing, broken or invalid key gives one line on the terminal and its default is used.
+
+### Good to know
+
+- **Sound:** the Sound section follows the system's default output and input (whatever GNOME's menu or the volume keys use), with one button per output to switch it; a Bluetooth headset's battery shows beside the title. Without a sound server its controls stay greyed out.
+- **Notifications need the `.desktop` file** that `make install` writes: GNOME only shows notifications from apps it can match to a `.desktop` file named after the app id, so a hub run from the repo without installing shows none. With Do Not Disturb on, GNOME shows no banners at all (they go to the message list); the bell still rings.
+
 ## Milestones
 
 Each one is usable on its own. Full plan: [`docs/gaming-hub/game-dashboard.md`](https://github.com/TomSwb/set_up/blob/main/docs/gaming-hub/game-dashboard.md) in my set_up repo.
@@ -162,8 +208,6 @@ Each one is usable on its own. Full plan: [`docs/gaming-hub/game-dashboard.md`](
 - [x] Styling step: my wife's five colours in `style.css` and her icons, both built into the binary as a GResource; CSS classes, a calm look while playing, the layout centred (29 Nov)
 - [ ] 8. Temperature graph with Cairo (moved to v2 on 28 Nov 2026)
 - [ ] 9. FPS from MangoHud (stretch, moved to v2 on 28 Nov 2026)
-
-**On Android:** Gaming Hub Mobile is the phone version, for my emulation games (library and launcher only), written in Kotlin and Jetpack Compose. It has its own repo, private for now; the first plan, from 19 Dec 2026: [`docs/mobile.md`](docs/mobile.md).
 
 Dropped 20 Nov 2026: the old milestone 7 (session log, game notes, stop ritual, monthly review); only a silent session log for the library's play history stayed, inside milestone 7, and moved to v2 on 28 Nov 2026. The milestones after it were renumbered (old 8–10 are now 7–9; commits and docs before 20 Nov use the old numbers).
 
