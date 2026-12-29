@@ -8,7 +8,7 @@ A small GTK4 window for my laptop screen while I game on the TV or projector. It
 
 It is also a learning project: event-driven programming in C with GTK4, GLib/GObject, D-Bus and libpulse, all new to me.
 
-> 🚧 **Work in progress (v1).** Milestones 0–7 are done (8–29 Nov 2026): live stats, the session timer with breaks and an eye cue, auto-start through GameMode, the Sound and power sections, and the game library, the hub's home screen. The styling step is done too (29 Nov): my wife's palette and icons, and a calmer layout. Next: real gaming sessions. The temperature graph and FPS are planned for v2.
+> ✅ **v1 is finished.** Built milestone by milestone from 8 to 29 Nov 2026: live stats, the session timer with breaks and an eye cue, auto-start through GameMode, the Sound and power sections, and the game library, the hub's home screen, all in my wife's palette and icons. The temperature graph and FPS are planned for v2.
 
 #### Screenshots
 
@@ -163,7 +163,7 @@ Each one is usable on its own. Full plan: [`docs/gaming-hub/game-dashboard.md`](
 - [ ] 8. Temperature graph with Cairo (moved to v2 on 28 Nov 2026)
 - [ ] 9. FPS from MangoHud (stretch, moved to v2 on 28 Nov 2026)
 
-**Planned (19 Dec 2026):** Gaming Hub Mobile, an Android app for my emulation games (library and launcher only). Since 23 Dec it has its own repo, private for now; first version of the plan: [`docs/mobile.md`](docs/mobile.md).
+**On Android:** Gaming Hub Mobile is the phone version, for my emulation games (library and launcher only), written in Kotlin and Jetpack Compose. It has its own repo, private for now; the first plan, from 19 Dec 2026: [`docs/mobile.md`](docs/mobile.md).
 
 Dropped 20 Nov 2026: the old milestone 7 (session log, game notes, stop ritual, monthly review); only a silent session log for the library's play history stayed, inside milestone 7, and moved to v2 on 28 Nov 2026. The milestones after it were renumbered (old 8–10 are now 7–9; commits and docs before 20 Nov use the old numbers).
 
