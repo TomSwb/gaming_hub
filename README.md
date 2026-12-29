@@ -90,7 +90,7 @@ The hub as it grew, **before my wife's colours** (the styling step came last, on
 
 </details>
 
-**On Android:** Gaming Hub Mobile is the phone version, for my emulation games (library and launcher only), written in Kotlin and Jetpack Compose. Its v1 is finished too (29 Dec 2026). It has its own repo, private for now; the first plan: [`docs/mobile.md`](docs/mobile.md).
+**On Android:** [Gaming Hub Mobile](https://github.com/TomSwb/gaming_hub_mobile) is the phone version, for my emulation games (library and launcher only), written in Kotlin and Jetpack Compose. Its v1 is finished too (29 Dec 2026). It has its own repo; the first plan: [`docs/mobile.md`](docs/mobile.md).
 
 ## Install
 
